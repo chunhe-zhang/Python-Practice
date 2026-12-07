@@ -1,0 +1,798 @@
+[
+  {
+    "id": "duplicate-characters",
+    "category": "Strings",
+    "title": "Duplicate Characters",
+    "fn": "duplicate_characters",
+    "params": "text",
+    "prompt": "Return each character that occurs more than once, once each, in the order of its first appearance. Characters are case-sensitive, and spaces count as characters.",
+    "tests": [
+      {
+        "args": [
+          "banana"
+        ],
+        "expected": [
+          "a",
+          "n"
+        ]
+      },
+      {
+        "args": [
+          "abbaa"
+        ],
+        "expected": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "args": [
+          "AaA  "
+        ],
+        "expected": [
+          "A",
+          " "
+        ]
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          "xyz"
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "first-non-repeating",
+    "category": "Strings",
+    "title": "First Non-Repeating Character",
+    "fn": "first_non_repeating",
+    "params": "text",
+    "prompt": "Return the first character that occurs exactly once in the whole string. Return None when no character qualifies. Treat uppercase and lowercase characters as distinct.",
+    "tests": [
+      {
+        "args": [
+          "swiss"
+        ],
+        "expected": "w"
+      },
+      {
+        "args": [
+          "aabb"
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "aAbBcC"
+        ],
+        "expected": "a"
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "aabcdd"
+        ],
+        "expected": "b"
+      }
+    ]
+  },
+  {
+    "id": "normalize-whitespace",
+    "category": "Strings",
+    "title": "Normalize Whitespace",
+    "fn": "normalize_whitespace",
+    "params": "text",
+    "prompt": "Remove leading and trailing whitespace and replace every run of whitespace with a single space. Whitespace includes spaces, tabs and newlines. Preserve the case of each word.",
+    "tests": [
+      {
+        "args": [
+          "  daily\t sales\n report "
+        ],
+        "expected": "daily sales report"
+      },
+      {
+        "args": [
+          "\n\t "
+        ],
+        "expected": ""
+      },
+      {
+        "args": [
+          "ETL"
+        ],
+        "expected": "ETL"
+      },
+      {
+        "args": [
+          " A \r\n B "
+        ],
+        "expected": "A B"
+      }
+    ]
+  },
+  {
+    "id": "parse-settings",
+    "category": "Strings",
+    "title": "Parse Key–Value Settings",
+    "fn": "parse_settings",
+    "params": "text",
+    "prompt": "Parse a semicolon-separated string of key=value settings into a dictionary. Trim each key and value, split on the first equals sign per entry, and skip entries with no equals sign or an empty key. Keep empty values. If a key occurs twice, keep its last value.",
+    "tests": [
+      {
+        "args": [
+          "env=dev; retries = 3; env=prod"
+        ],
+        "expected": {
+          "env": "prod",
+          "retries": "3"
+        }
+      },
+      {
+        "args": [
+          "ignored; =x; url=a=b; empty=;"
+        ],
+        "expected": {
+          "url": "a=b",
+          "empty": ""
+        }
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          "x=1; X=2; x=3"
+        ],
+        "expected": {
+          "X": "2",
+          "x": "3"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sundays-and-month-ends",
+    "category": "Dates & Times",
+    "title": "Sundays and Month Ends",
+    "fn": "sundays_and_month_ends",
+    "params": "start, end",
+    "prompt": "Given two valid YYYY-MM-DD strings, return every Sunday or last day of a month in the inclusive date range. Return YYYY-MM-DD strings in chronological order, and include a date only once if it meets both conditions. Return an empty list if start is after end.",
+    "tests": [
+      {
+        "args": [
+          "2024-03-24",
+          "2024-04-01"
+        ],
+        "expected": [
+          "2024-03-24",
+          "2024-03-31"
+        ]
+      },
+      {
+        "args": [
+          "2024-02-26",
+          "2024-03-04"
+        ],
+        "expected": [
+          "2024-02-29",
+          "2024-03-03"
+        ]
+      },
+      {
+        "args": [
+          "2023-12-31",
+          "2024-01-01"
+        ],
+        "expected": [
+          "2023-12-31"
+        ]
+      },
+      {
+        "args": [
+          "2025-06-03",
+          "2025-06-03"
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          "2025-03-02",
+          "2025-03-01"
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "last-day-of-month",
+    "category": "Dates & Times",
+    "title": "Last Day of the Month",
+    "fn": "last_day_of_month",
+    "params": "date_text",
+    "prompt": "Given a valid date string in YYYY-MM-DD format, return the last date of that calendar month in the same format. Handle February in leap years.",
+    "tests": [
+      {
+        "args": [
+          "2024-02-12"
+        ],
+        "expected": "2024-02-29"
+      },
+      {
+        "args": [
+          "2025-02-01"
+        ],
+        "expected": "2025-02-28"
+      },
+      {
+        "args": [
+          "2024-12-01"
+        ],
+        "expected": "2024-12-31"
+      },
+      {
+        "args": [
+          "2000-02-29"
+        ],
+        "expected": "2000-02-29"
+      },
+      {
+        "args": [
+          "1900-02-28"
+        ],
+        "expected": "1900-02-28"
+      }
+    ]
+  },
+  {
+    "id": "missing-daily-partitions",
+    "category": "Dates & Times",
+    "title": "Missing Daily Partitions",
+    "fn": "missing_partitions",
+    "params": "start, end, loaded",
+    "prompt": "Given an inclusive date range and a list of already loaded dates, return the missing dates in chronological order. All dates are valid YYYY-MM-DD strings. The loaded list may be unsorted, contain duplicates or contain dates outside the range. Return an empty list if start is after end.",
+    "tests": [
+      {
+        "args": [
+          "2025-01-01",
+          "2025-01-04",
+          [
+            "2025-01-04",
+            "2025-01-02"
+          ]
+        ],
+        "expected": [
+          "2025-01-01",
+          "2025-01-03"
+        ]
+      },
+      {
+        "args": [
+          "2024-12-31",
+          "2025-01-02",
+          [
+            "2025-01-01",
+            "2025-01-01",
+            "2025-01-03"
+          ]
+        ],
+        "expected": [
+          "2024-12-31",
+          "2025-01-02"
+        ]
+      },
+      {
+        "args": [
+          "2024-02-29",
+          "2024-02-29",
+          []
+        ],
+        "expected": [
+          "2024-02-29"
+        ]
+      },
+      {
+        "args": [
+          "2025-02-25",
+          "2025-02-24",
+          []
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "to-utc",
+    "category": "Dates & Times",
+    "title": "Convert an Offset Timestamp to UTC",
+    "fn": "to_utc",
+    "params": "timestamp",
+    "prompt": "Convert a valid YYYY-MM-DDTHH:MM:SS±HH:MM timestamp to UTC. Return YYYY-MM-DDTHH:MM:SSZ. The conversion can cross a calendar day or year.",
+    "tests": [
+      {
+        "args": [
+          "2025-01-01T00:30:00+02:00"
+        ],
+        "expected": "2024-12-31T22:30:00Z"
+      },
+      {
+        "args": [
+          "2024-02-28T22:15:00-05:00"
+        ],
+        "expected": "2024-02-29T03:15:00Z"
+      },
+      {
+        "args": [
+          "2025-03-14T12:30:27+00:00"
+        ],
+        "expected": "2025-03-14T12:30:27Z"
+      },
+      {
+        "args": [
+          "2025-01-05T05:45:00+05:45"
+        ],
+        "expected": "2025-01-05T00:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "stable-deduplication",
+    "category": "Lists & Dictionaries",
+    "title": "Remove Duplicates in Order",
+    "fn": "deduplicate",
+    "params": "values",
+    "prompt": "Given a list of strings, return a new list containing each distinct string once. Keep the order of first appearance and treat case and whitespace as significant.",
+    "tests": [
+      {
+        "args": [
+          [
+            "ingest",
+            "load",
+            "ingest",
+            "check",
+            "load"
+          ]
+        ],
+        "expected": [
+          "ingest",
+          "load",
+          "check"
+        ]
+      },
+      {
+        "args": [
+          [
+            "x",
+            "x",
+            "X",
+            "",
+            "x"
+          ]
+        ],
+        "expected": [
+          "x",
+          "X",
+          ""
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "a",
+            " a",
+            "a",
+            "a "
+          ]
+        ],
+        "expected": [
+          "a",
+          " a",
+          "a "
+        ]
+      }
+    ]
+  },
+  {
+    "id": "missing-ids",
+    "category": "Lists & Dictionaries",
+    "title": "Find Missing Batch IDs",
+    "fn": "missing_ids",
+    "params": "start, end, observed",
+    "prompt": "Return the integers in the inclusive range from start to end that are absent from observed, in ascending order. Ignore duplicate and out-of-range observations. Return an empty list if start is greater than end.",
+    "tests": [
+      {
+        "args": [
+          1,
+          6,
+          [
+            1,
+            2,
+            2,
+            5,
+            6
+          ]
+        ],
+        "expected": [
+          3,
+          4
+        ]
+      },
+      {
+        "args": [
+          -2,
+          1,
+          [
+            7,
+            -1,
+            1,
+            -5
+          ]
+        ],
+        "expected": [
+          -2,
+          0
+        ]
+      },
+      {
+        "args": [
+          3,
+          2,
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          8,
+          8,
+          []
+        ],
+        "expected": [
+          8
+        ]
+      },
+      {
+        "args": [
+          8,
+          8,
+          [
+            8
+          ]
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "split-batches",
+    "category": "Lists & Dictionaries",
+    "title": "Split a List into Batches",
+    "fn": "split_batches",
+    "params": "items, size",
+    "prompt": "Split a list into consecutive batches of at most size items. Preserve the original order, return a list of lists, and keep the final partial batch. Return an empty list for empty input or a size less than one.",
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          2
+        ],
+        "expected": [
+          [
+            2,
+            4
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            10
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          5
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          0
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [],
+          3
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b"
+          ],
+          1
+        ],
+        "expected": [
+          [
+            "a"
+          ],
+          [
+            "b"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "merge-counts",
+    "category": "Lists & Dictionaries",
+    "title": "Merge Count Dictionaries",
+    "fn": "merge_counts",
+    "params": "left, right",
+    "prompt": "Return a dictionary combining two string-to-integer count dictionaries. For keys found in both inputs, add their counts. Keep keys whose final count is zero.",
+    "tests": [
+      {
+        "args": [
+          {
+            "ok": 4,
+            "fail": 1
+          },
+          {
+            "ok": 3,
+            "skip": 2
+          }
+        ],
+        "expected": {
+          "ok": 7,
+          "fail": 1,
+          "skip": 2
+        }
+      },
+      {
+        "args": [
+          {
+            "x": 1
+          },
+          {
+            "x": -1
+          }
+        ],
+        "expected": {
+          "x": 0
+        }
+      },
+      {
+        "args": [
+          {},
+          {
+            "a": 2
+          }
+        ],
+        "expected": {
+          "a": 2
+        }
+      },
+      {
+        "args": [
+          {},
+          {}
+        ],
+        "expected": {}
+      }
+    ]
+  },
+  {
+    "id": "normalize-column-name",
+    "category": "Data Utilities",
+    "title": "Normalize a Column Name",
+    "fn": "normalize_column",
+    "params": "name",
+    "prompt": "Convert a heading to lowercase snake case. Replace every run of non-ASCII-alphanumeric characters with a single underscore, then remove leading and trailing underscores. Only the characters A–Z, a–z and 0–9 count as alphanumeric here.",
+    "tests": [
+      {
+        "args": [
+          "  Order-ID / Total ($)  "
+        ],
+        "expected": "order_id_total"
+      },
+      {
+        "args": [
+          "__Customer___ID25"
+        ],
+        "expected": "customer_id25"
+      },
+      {
+        "args": [
+          "??? "
+        ],
+        "expected": ""
+      },
+      {
+        "args": [
+          " État 2 "
+        ],
+        "expected": "tat_2"
+      }
+    ]
+  },
+  {
+    "id": "parse-log-level",
+    "category": "Data Utilities",
+    "title": "Extract a Log Level",
+    "fn": "log_level",
+    "params": "line",
+    "prompt": "A valid log line starts with a bracketed level such as [INFO] or [ERROR]. Ignore leading whitespace and return the uppercase level. The only recognized levels are DEBUG, INFO, WARN and ERROR. Return None for malformed lines or an unknown level.",
+    "tests": [
+      {
+        "args": [
+          "  [warn] retrying upload"
+        ],
+        "expected": "WARN"
+      },
+      {
+        "args": [
+          "[ERROR]"
+        ],
+        "expected": "ERROR"
+      },
+      {
+        "args": [
+          "retry [INFO]"
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "[Info missing bracket"
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "[TRACE] debug"
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "[ INFO ] hello"
+        ],
+        "expected": null
+      }
+    ]
+  },
+  {
+    "id": "partition-path",
+    "category": "Data Utilities",
+    "title": "Build a Date Partition Path",
+    "fn": "partition_path",
+    "params": "base, date_text",
+    "prompt": "Append year=YYYY/month=MM/day=DD to a base path using a valid YYYY-MM-DD date. Strip trailing slashes from base before joining. For an empty base, return the partition path by itself.",
+    "tests": [
+      {
+        "args": [
+          "events/raw/",
+          "2025-04-09"
+        ],
+        "expected": "events/raw/year=2025/month=04/day=09"
+      },
+      {
+        "args": [
+          "s3://bucket/data///",
+          "2024-02-29"
+        ],
+        "expected": "s3://bucket/data/year=2024/month=02/day=29"
+      },
+      {
+        "args": [
+          "",
+          "2025-12-01"
+        ],
+        "expected": "year=2025/month=12/day=01"
+      },
+      {
+        "args": [
+          "/data",
+          "2025-01-02"
+        ],
+        "expected": "/data/year=2025/month=01/day=02"
+      }
+    ]
+  },
+  {
+    "id": "parse-optional-integer",
+    "category": "Data Utilities",
+    "title": "Parse an Optional Integer",
+    "fn": "parse_optional_int",
+    "params": "value",
+    "prompt": "Convert a string containing a signed or unsigned ASCII integer into an int. Trim surrounding whitespace. Return None for None, a blank string, or invalid input. Decimal points, commas and internal spaces are invalid.",
+    "tests": [
+      {
+        "args": [
+          "  -0042 "
+        ],
+        "expected": -42
+      },
+      {
+        "args": [
+          null
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "+"
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "12.0"
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          " +18\n"
+        ],
+        "expected": 18
+      },
+      {
+        "args": [
+          "1_000"
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "١٢"
+        ],
+        "expected": null
+      }
+    ]
+  }
+]
