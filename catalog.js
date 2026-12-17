@@ -32,7 +32,53 @@ function topicLabel(topic) {
   return node('span', topic.priority, 'priority ' + topic.priority.toLowerCase());
 }
 
+
+const symbols = ["M7 6l-5 6 5 6m10-12 5 6-5 6M14 3l-4 18","M8 4H5v6l-2 2 2 2v6h3 M16 4h3v6l2 2-2 2v6h-3 M10 10h.1 M14 14h.1","M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8m-8 4h5","M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M8 14h2m4 0h2m-8 3h2","M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 11l3 3 5-6","M2 7q5-4 10 0t10 0M2 12q5-4 10 0t10 0M2 17q5-4 10 0t10 0"];
+const resumeKey = 'python-practice:last-topic';
+
+function overview() {
+  page.classList.add('overview');
+  const lead = page.querySelector('.page-heading');
+  const track = node('div', '', 'path-info');
+  const resume = link('./', '', 'cta');
+  resume.id = 'resume';
+  track.append(resume, node('span', '', 'path-status'));
+  lead.append(track);
+  const line = node('div', '', 'section-line');
+  line.append(node('h2', 'Chapters'), node('span', chapters.length + ' chapters  /  ' + topics.length + ' lessons'));
+  page.append(line);
+}
+
+function refreshPath() {
+  const resume = page.querySelector('#resume');
+  if (!resume) return;
+  let recent;
+  try { recent = topics.find(t => t.id === localStorage.getItem(resumeKey)); } catch {}
+  const pending = topics.filter(t => !lessonDone(t));
+  const target = recent && !lessonDone(recent) ? recent : pending[0] || topics[0];
+  resume.href = '?topic=' + target.id;
+  resume.textContent = !pending.length ? 'Review lessons →' : recent || pending.length < topics.length
+    ? 'Continue ' + target.number + ' →' : 'Start learning →';
+  resume.title = target.title;
+  page.querySelector('.path-status').textContent = (topics.length - pending.length) + ' of ' + topics.length + ' lessons completed';
+}
+
+function chapterCard(card, section) {
+  const i = chapters.indexOf(section);
+  const icon = node('span', '', 'symbol');
+  icon.setAttribute('aria-hidden','true');
+  icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + symbols[i] + '"/></svg>';
+  const progress = node('progress');
+  progress.max = section.parts.length;
+  progress.setAttribute('aria-label', section.title + ' progress');
+  const footer = node('div', '', 'chapter-progress');
+  footer.append(progress, node('span', '', 'ratio'));
+  card.prepend(icon);
+  card.append(footer);
+}
+
 function syncProgress() {
+  refreshPath();
   const solved = new Map();
   const done = id => {
     if (!solved.has(id)) solved.set(id, isSolved(id));
@@ -53,8 +99,9 @@ function syncProgress() {
     const chapter = chapters.find(c => c.id === card.dataset.chapter);
     const finished = chapter.parts.filter(lessonDone).length;
     card.classList.toggle('completed', finished === chapter.parts.length);
-    card.querySelector('.lesson-number').textContent = 'Chapter ' + (chapters.indexOf(chapter) + 1)
-      + ' · ' + finished + '/' + chapter.parts.length + ' lessons completed';
+    card.querySelector('.lesson-number').textContent = 'Chapter ' + String(chapters.indexOf(chapter) + 1).padStart(2, '0');
+    card.querySelector('progress').value = finished;
+    card.querySelector('.ratio').textContent = finished + ' / ' + chapter.parts.length;
   }
   for (const block of page.querySelectorAll('[data-lesson]')) {
     const topic = topics.find(t => t.id === block.dataset.lesson);
@@ -87,7 +134,8 @@ function renderLearn(bank) {
   if (!topic) {
     const list = node('div', '', 'topic-list');
     if (!chapter) {
-      heading('Learn Python for interviews', 'Data engineering · ' + topics.length + ' lessons with worked examples and practice.');
+      heading('Python for data interviews', 'Work through Python examples, then write and test your own functions.');
+      overview();
       const legend = node('div', '', 'priority-guide');
       for (const [priority, text] of [['Essential', 'Core interview skills'], ['Standard', 'Common extensions'], ['Optional', 'Specialized topics']]) {
         const item = node('span', '', 'muted');
@@ -100,9 +148,10 @@ function renderLearn(bank) {
         card.dataset.chapter = section.id;
         card.append(node('span', '', 'lesson-number'));
         card.append(node('h2', section.title), node('p', section.summary, 'muted'));
+        chapterCard(card, section);
         list.append(card);
       });
-      page.append(list);
+      page.append(list, legend);
       return;
     }
     page.append(link('./', '← All chapters', 'back-link'));
@@ -121,6 +170,8 @@ function renderLearn(bank) {
   }
 
   page.append(link('?chapter=' + chapter.id, '← ' + chapter.title, 'back-link'));
+  page.classList.add('reading');
+  try { localStorage.setItem(resumeKey, topic.id); } catch {}
   heading(topic.number + ' ' + topic.title);
   const meta = node('div', '', 'lesson-progress');
   meta.dataset.lesson = topic.id;
@@ -245,20 +296,47 @@ function renderPractice(bank) {
   });
   topicsFilter.value = topics.some(topic => topic.id === params.get('topic')) ? params.get('topic') : 'all';
   formatFilter.value = Object.hasOwn(formatLabels, params.get('format')) ? params.get('format') : 'all';
+  const searchLabel = node('label', 'Search');
+  const search = node('input');
+  search.type = 'search';
+  search.placeholder = 'Find a question…';
+  search.value = params.get('q') || '';
+  searchLabel.append(search);
+  const statusLabel = node('label', 'Progress');
+  const status = node('select');
+  for (const [value, text] of [['all','All progress'],['todo','Unsolved'],['done','Solved']]) {
+    status.add(new Option(text, value));
+  }
+  if (['todo','done'].includes(params.get('status'))) status.value = params.get('status');
+  statusLabel.append(status);
+  filters.prepend(searchLabel);
+  filters.append(statusLabel);
   const count = node('p', '', 'muted result-count');
   count.setAttribute('role', 'status');
   const grid = node('div');
   page.append(filters, count, grid);
   function refresh() {
-    const selected = selection(bank, topicsFilter.value, formatFilter.value);
+    const candidates = selection(bank, topicsFilter.value, formatFilter.value);
     const state = new URLSearchParams({ mode: 'practice', topic: topicsFilter.value, format: formatFilter.value });
+    const extra = {};
+    const term = search.value.trim().toLowerCase();
+    if (term) extra.q = search.value;
+    if (status.value !== 'all') extra.status = status.value;
+    for (const [key, value] of Object.entries(extra)) state.set(key, value);
+    const selected = candidates.filter(q =>
+      (status.value === 'all' || (status.value === 'done') === isSolved(q.id)) &&
+      (!term || (q.title + ' ' + q.id).toLowerCase().includes(term)));
     history.replaceState(null, '', '?' + state);
     grid.replaceChildren(selected.length ? exerciseList(selected, {
-      practice: topicsFilter.value, format: formatFilter.value
+      practice: topicsFilter.value, format: formatFilter.value, ...extra
     }) : node('p', 'No questions match these filters.', 'empty'));
     syncProgress();
   }
-  filters.addEventListener('change', refresh);
+  search.addEventListener('input', refresh);
+  window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+  filters.addEventListener('change', event => {
+    if (event.target !== search) refresh();
+  });
   refresh();
   const credits = node('details', '', 'sources');
   credits.append(node('summary', 'Interview sources'));
@@ -275,6 +353,7 @@ function renderPractice(bank) {
 }
 
 function renderMock(bank) {
+  page.classList.add('mock-page');
   heading('Mock Interview', 'Three random Python questions. Start with an interview adaptation, then transform data and solve a pipeline problem.');
   const actions = node('div', '', 'actions');
   const start = node('button', 'Start round', 'primary');
@@ -310,6 +389,11 @@ function renderMock(bank) {
       message.textContent = 'Browser session storage is required to start a round.';
     }
   });
+  const steps = node('ol', '', 'round-steps');
+  for (const label of ["Interview adaptation","Data transformation","Pipeline problem"]) {
+    steps.append(node('li', label));
+  }
+  if (!round || !round.finished) page.append(steps);
   page.append(actions, message);
   page.append(node('p', 'Each round starts with fresh code. You can skip questions and resume in this tab. Starting again replaces this round. Your practice drafts stay separate.', 'mock-note muted'));
 }
