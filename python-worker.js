@@ -46,6 +46,9 @@ def grade():
 
     for case in request["tests"]:
         namespace = {"__name__": "answer"}
+        # JSON sent by the browser represents 1.0 as 1.
+        if case.get("expectedType") == "float" and case["expected"] is not None:
+            case["expected"] = float(case["expected"])
         result = {"expected": repr_value.repr(case["expected"])}
         try:
             with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
@@ -59,7 +62,9 @@ def grade():
                 result["passed"] = same_value(actual, case["expected"])
         except BaseException as error:
             result["passed"] = False
-            result["error"] = "".join(traceback.format_exception_only(error)).strip()[:2000]
+            frames = [frame for frame in traceback.extract_tb(error.__traceback__) if frame.filename == "answer.py"]
+            where = "".join(f"Line {f.lineno} in {f.name}\n" for f in frames[-4:])
+            result["error"] = where + "".join(traceback.format_exception_only(error)).strip()[:2000]
         results.append(result)
 
     return json.dumps({"results": results, "stdout": output.getvalue()})

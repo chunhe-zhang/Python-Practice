@@ -1,0 +1,334 @@
+import { isSolved, lessonDone, setLessonDone } from './progress.js';
+import { chapters, topics } from './lessons.js';
+import { formatLabels, exerciseUrl, loadBank, selection, matches, sources, draw, loadMock, saveMock } from './bank.js';
+
+const params = new URLSearchParams(location.search);
+if (params.has('id')) location.replace('./exercise.html' + location.search);
+const mode = params.get('mode') || 'learn';
+const page = document.querySelector('#page');
+
+function node(tag, value = '', className = '') {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  if (className) element.className = className;
+  return element;
+}
+
+function link(href, value, className = '') {
+  const element = node('a', value, className);
+  element.href = href;
+  return element;
+}
+
+function heading(title, description = '') {
+  const block = node('div', '', 'page-heading');
+  document.title = title + ' | Python Practice';
+  block.append(node('h1', title));
+  if (description) block.append(node('p', description, 'muted'));
+  page.append(block);
+}
+
+function topicLabel(topic) {
+  return node('span', topic.priority, 'priority ' + topic.priority.toLowerCase());
+}
+
+function syncProgress() {
+  const solved = new Map();
+  const done = id => {
+    if (!solved.has(id)) solved.set(id, isSolved(id));
+    return solved.get(id);
+  };
+  const questions = page.querySelectorAll('[data-question]');
+  let count = 0;
+  for (const item of questions) {
+    const complete = done(item.dataset.question);
+    item.classList.toggle('completed', complete);
+    item.setAttribute('aria-label', item.textContent + (complete ? ', solved' : ''));
+    if (complete) count++;
+  }
+  const counter = page.querySelector('.result-count');
+  if (counter) counter.textContent = questions.length + (questions.length === 1 ? ' question' : ' questions') + ' · ' + count + ' solved';
+
+  for (const card of page.querySelectorAll('[data-chapter]')) {
+    const chapter = chapters.find(c => c.id === card.dataset.chapter);
+    const finished = chapter.parts.filter(lessonDone).length;
+    card.classList.toggle('completed', finished === chapter.parts.length);
+    card.querySelector('.lesson-number').textContent = 'Chapter ' + (chapters.indexOf(chapter) + 1)
+      + ' · ' + finished + '/' + chapter.parts.length + ' lessons completed';
+  }
+  for (const block of page.querySelectorAll('[data-lesson]')) {
+    const topic = topics.find(t => t.id === block.dataset.lesson);
+    const complete = lessonDone(topic);
+    const solvedCount = topic.learn.filter(done).length;
+    const info = block.querySelector('.progress-info');
+    block.classList.toggle('completed', complete);
+    info.classList.toggle('completed', complete);
+    const parts = [];
+    if (complete) parts.push('Completed');
+    if (topic.learn.length) parts.push(solvedCount + '/' + topic.learn.length + ' solved');
+    info.textContent = parts.join(' · ') || 'Reading';
+    const toggle = page.querySelector('#mark-lesson');
+    if (toggle) {
+      toggle.textContent = complete ? '✓ Completed' : 'Mark as complete';
+      toggle.setAttribute('aria-pressed', String(complete));
+      toggle.title = complete ? 'Mark this lesson as incomplete' : 'Mark this lesson as complete';
+    }
+  }
+}
+
+window.addEventListener('pageshow', syncProgress);
+window.addEventListener('storage', event => {
+  if (!event.key || event.key.startsWith('python-practice:')) syncProgress();
+});
+
+function renderLearn(bank) {
+  const topic = topics.find(item => item.id === params.get('topic'));
+  const chapter = chapters.find(item => item.id === (topic?.chapterId || params.get('chapter')));
+  if (!topic) {
+    const list = node('div', '', 'topic-list');
+    if (!chapter) {
+      heading('Learn Python for interviews', 'Data engineering · ' + topics.length + ' lessons with worked examples and practice.');
+      const legend = node('div', '', 'priority-guide');
+      for (const [priority, text] of [['Essential', 'Core interview skills'], ['Standard', 'Common extensions'], ['Optional', 'Specialized topics']]) {
+        const item = node('span', '', 'muted');
+        item.append(topicLabel({ priority }), ' ' + text);
+        legend.append(item);
+      }
+      page.append(legend);
+      chapters.forEach(section => {
+        const card = link('?chapter=' + section.id, '', 'topic-card');
+        card.dataset.chapter = section.id;
+        card.append(node('span', '', 'lesson-number'));
+        card.append(node('h2', section.title), node('p', section.summary, 'muted'));
+        list.append(card);
+      });
+      page.append(list);
+      return;
+    }
+    page.append(link('./', '← All chapters', 'back-link'));
+    const chapterNumber = chapters.indexOf(chapter) + 1;
+    heading('Chapter ' + chapterNumber + ' · ' + chapter.title, chapter.summary);
+    for (const section of topics.filter(item => item.chapterId === chapter.id)) {
+      const card = link('?topic=' + section.id, '', 'topic-card');
+      const label = node('div', '', 'topic-title');
+      label.append(node('h2', section.number + ' ' + section.title), topicLabel(section));
+      card.dataset.lesson = section.id;
+      card.append(label, node('p', section.summary, 'muted'), node('div', '', 'progress-info'));
+      list.append(card);
+    }
+    page.append(list);
+    return;
+  }
+
+  page.append(link('?chapter=' + chapter.id, '← ' + chapter.title, 'back-link'));
+  heading(topic.number + ' ' + topic.title);
+  const meta = node('div', '', 'lesson-progress');
+  meta.dataset.lesson = topic.id;
+  meta.append(topicLabel(topic), node('span', '', 'progress-info'));
+  page.lastElementChild.append(meta);
+  const article = node('article', '', 'lesson');
+  const concepts = node('section', '', 'lesson-concepts');
+  concepts.append(node('h2', 'Concepts'));
+  appendLessonBlocks(concepts, topic.concepts);
+  article.append(concepts);
+
+  const examples = node('section', '', 'lesson-examples');
+  examples.append(node('h2', 'Worked example'));
+  for (const example of topic.examples) {
+    const section = node('section', '', 'worked-example');
+    section.append(node('p', example.question, 'example-question'));
+    appendLessonBlocks(section, example.blocks);
+    examples.append(section);
+  }
+  article.append(examples);
+  page.append(article);
+  const practice = node('section', '', 'lesson practice-links');
+  const actions = node('div', '', 'lesson-actions');
+  const toggle = node('button');
+  toggle.id = 'mark-lesson';
+  toggle.type = 'button';
+  toggle.addEventListener('click', () => {
+    setLessonDone(topic, !lessonDone(topic));
+    syncProgress();
+  });
+  actions.append(node('h2', 'Practice this topic'), toggle);
+  practice.append(actions);
+
+  if (topic.learn.length) {
+    practice.append(exerciseList(topic.learn.map(id => bank.get(id)), { from: topic.id }));
+  }
+  page.append(practice);
+  const nav = node('nav', '', 'lesson-nav');
+  const next = topics[topics.indexOf(topic) + 1];
+  nav.append(link('?chapter=' + chapter.id, '← ' + chapter.title));
+  nav.append(next ? link('?topic=' + next.id, next.number + ' ' + next.title + ' →')
+    : link('?mode=practice&format=mixed', 'Mixed practice →'));
+  page.append(nav);
+}
+
+function appendLessonBlocks(section, blocks) {
+  for (const block of blocks) {
+    if (typeof block === 'string') {
+      section.append(node('p', block));
+    } else if (block.code) {
+      const pre = node('pre');
+      pre.append(node('code', block.code));
+      section.append(pre);
+    } else {
+      section.append(lessonTable(block));
+    }
+  }
+}
+
+function lessonTable({ title, columns, rows }) {
+  const figure = node('figure', '', 'lesson-table');
+  const wrapper = node('div', '', 'table-wrap');
+  wrapper.tabIndex = 0;
+  wrapper.setAttribute('role', 'region');
+  wrapper.setAttribute('aria-label', title);
+  const table = node('table');
+  table.append(node('caption', title));
+  const header = table.createTHead().insertRow();
+  for (const name of columns) {
+    const cell = node('th', name);
+    cell.scope = 'col';
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const row of rows) {
+    const tr = body.insertRow();
+    for (const value of row) tr.append(node('td', value ?? 'NULL'));
+  }
+  wrapper.append(table);
+  figure.append(wrapper);
+  return figure;
+}
+
+function exerciseList(exercises, from = {}) {
+  const list = node('ul', '', 'exercise-list');
+  for (const exercise of exercises) {
+    const row = node('li');
+    const item = link(exerciseUrl(exercise.id, from), '');
+    item.dataset.question = exercise.id;
+    const title = node('span', exercise.title);
+    if (!from.from) {
+      const labels = [];
+      if (matches(exercise, 'interview')) labels.push('Interview adaptation');
+      if (matches(exercise, 'mixed')) labels.push('Mixed skills');
+      title.append(node('small', labels.join(' · ') || 'Lesson exercise', 'exercise-type'));
+    }
+    item.append(node('span', String(list.childElementCount + 1).padStart(2, '0'), 'exercise-index'), title);
+    row.append(item);
+    list.append(row);
+  }
+  return list;
+}
+
+function renderPractice(bank) {
+  heading('Practice', 'Find questions by topic or work through the full bank.');
+  const filters = node('div', '', 'filters');
+  const fields = [
+    { label: 'Topic', options: [['all', 'All topics'], ...topics.map(topic => [topic.id, topic.number + ' ' + topic.title])] },
+    { label: 'Collection', options: [['all', 'All questions'], ...Object.entries(formatLabels)] }
+  ];
+  const [topicsFilter, formatFilter] = fields.map(({ label, options }) => {
+    const wrapper = node('label', label);
+    const select = node('select');
+    for (const [value, title] of options) {
+      const option = node('option', title);
+      option.value = value;
+      select.append(option);
+    }
+    wrapper.append(select);
+    filters.append(wrapper);
+    return select;
+  });
+  topicsFilter.value = topics.some(topic => topic.id === params.get('topic')) ? params.get('topic') : 'all';
+  formatFilter.value = Object.hasOwn(formatLabels, params.get('format')) ? params.get('format') : 'all';
+  const count = node('p', '', 'muted result-count');
+  count.setAttribute('role', 'status');
+  const grid = node('div');
+  page.append(filters, count, grid);
+  function refresh() {
+    const selected = selection(bank, topicsFilter.value, formatFilter.value);
+    const state = new URLSearchParams({ mode: 'practice', topic: topicsFilter.value, format: formatFilter.value });
+    history.replaceState(null, '', '?' + state);
+    grid.replaceChildren(selected.length ? exerciseList(selected, {
+      practice: topicsFilter.value, format: formatFilter.value
+    }) : node('p', 'No questions match these filters.', 'empty'));
+    syncProgress();
+  }
+  filters.addEventListener('change', refresh);
+  refresh();
+  const credits = node('details', '', 'sources');
+  credits.append(node('summary', 'Interview sources'));
+  credits.append(node('p', 'Adapted from public candidate reports. Scenarios, rules and tests are original to this site. These are unofficial accounts and may include solutions.'));
+  for (const source of sources) {
+    const row = node('p');
+    const anchor = link(source.url, source.label);
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    row.append(anchor, ' · ' + source.ids.map(id => bank.get(id).title).join(', '));
+    credits.append(row);
+  }
+  page.append(credits);
+}
+
+function renderMock(bank) {
+  heading('Mock Interview', 'Three random Python questions. Start with an interview adaptation, then transform data and solve a pipeline problem.');
+  const actions = node('div', '', 'actions');
+  const start = node('button', 'Start round', 'primary');
+  const message = node('p', '', 'muted');
+  message.setAttribute('role', 'status');
+  const round = loadMock();
+  if (round?.ids.every(id => bank.has(id))) {
+    const score = round.ids.filter(id => round.passed.includes(id)).length;
+    if (!round.finished) {
+      actions.append(link(exerciseUrl(round.ids[round.step], { mock: round.token }), 'Resume round', 'home-link'));
+      start.textContent = 'Start a new round';
+    }
+    const result = node('section');
+    result.id = 'round-result';
+    result.append(node('h2', (round.finished ? 'Round complete' : 'Round in progress') + ' · ' + score + '/3 passed'));
+    if (round.finished) {
+      for (const id of round.ids) {
+        const row = node('p', round.passed.includes(id) ? '✓ Passed · ' : 'Unsolved · ');
+        row.append(link(exerciseUrl(id, {mock: round.token}), bank.get(id).title));
+        result.append(row);
+      }
+    }
+    page.append(result);
+  }
+  actions.append(start);
+  start.addEventListener('click', () => {
+    const ids = draw(round?.ids);
+    try {
+      const token = crypto.randomUUID();
+      saveMock({ ids, token, step: 0, passed: [], drafts: {} });
+      location.assign(exerciseUrl(ids[0], {mock: token}));
+    } catch {
+      message.textContent = 'Browser session storage is required to start a round.';
+    }
+  });
+  page.append(actions, message);
+  page.append(node('p', 'Each round starts with fresh code. You can skip questions and resume in this tab. Starting again replaces this round. Your practice drafts stay separate.', 'mock-note muted'));
+}
+
+async function initialize() {
+  try {
+    const bank = new Map((await loadBank()).map(exercise => [exercise.id, exercise]));
+    const selector = { learn: './', practice: '?mode=practice', mock: '?mode=mock' }[mode] || './';
+    document.querySelector('.modes a:not(.brand)[href="' + selector + '"]').setAttribute('aria-current', 'page');
+    page.replaceChildren();
+    if (mode === 'practice') renderPractice(bank);
+    else if (mode === 'mock') renderMock(bank);
+    else {
+      renderLearn(bank);
+      syncProgress();
+    }
+  } catch (error) {
+    page.replaceChildren(node('p', error.message, 'error'));
+  }
+}
+
+initialize();

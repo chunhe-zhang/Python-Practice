@@ -1,90 +1,76 @@
 [
   {
-    "id": "duplicate-characters",
-    "category": "Strings",
-    "title": "Duplicate Characters",
-    "fn": "duplicate_characters",
-    "params": "text",
-    "prompt": "Return each character that occurs more than once, once each, in the order of its first appearance. Characters are case-sensitive, and spaces count as characters.",
+    "id": "forward-fill",
+    "title": "Carry Forward Missing Readings",
+    "fn": "forward_fill",
+    "params": "values",
+    "prompt": "Return a list with each None replaced by the latest earlier non-missing reading. Keep leading gaps as None. Readings are integers, including zero.",
     "tests": [
       {
         "args": [
-          "banana"
+          [
+            null,
+            8,
+            null,
+            0,
+            null
+          ]
         ],
         "expected": [
-          "a",
-          "n"
+          null,
+          8,
+          8,
+          0,
+          0
         ]
       },
       {
         "args": [
-          "abbaa"
-        ],
-        "expected": [
-          "a",
-          "b"
-        ]
-      },
-      {
-        "args": [
-          "AaA  "
-        ],
-        "expected": [
-          "A",
-          " "
-        ]
-      },
-      {
-        "args": [
-          ""
+          []
         ],
         "expected": []
       },
       {
         "args": [
-          "xyz"
+          [
+            null,
+            null
+          ]
         ],
-        "expected": []
-      }
-    ]
-  },
-  {
-    "id": "first-non-repeating",
-    "category": "Strings",
-    "title": "First Non-Repeating Character",
-    "fn": "first_non_repeating",
-    "params": "text",
-    "prompt": "Return the first character that occurs exactly once in the whole string. Return None when no character qualifies. Treat uppercase and lowercase characters as distinct.",
-    "tests": [
-      {
-        "args": [
-          "swiss"
-        ],
-        "expected": "w"
+        "expected": [
+          null,
+          null
+        ]
       },
       {
         "args": [
-          "aabb"
+          [
+            3,
+            null,
+            null,
+            -2,
+            null
+          ]
         ],
-        "expected": null
+        "expected": [
+          3,
+          3,
+          3,
+          -2,
+          -2
+        ]
       },
       {
         "args": [
-          "aAbBcC"
+          [
+            0,
+            1
+          ]
         ],
-        "expected": "a"
-      },
-      {
-        "args": [
-          ""
-        ],
-        "expected": null
-      },
-      {
-        "args": [
-          "aabcdd"
-        ],
-        "expected": "b"
+        "expected": [
+          0,
+          1
+        ]
       }
     ]
   },
@@ -123,229 +109,245 @@
     ]
   },
   {
-    "id": "parse-settings",
-    "category": "Strings",
-    "title": "Parse Key–Value Settings",
-    "fn": "parse_settings",
-    "params": "text",
-    "prompt": "Parse a semicolon-separated string of key=value settings into a dictionary. Trim each key and value, split on the first equals sign per entry, and skip entries with no equals sign or an empty key. Keep empty values. If a key occurs twice, keep its last value.",
+    "id": "partition-path",
+    "category": "Data Utilities",
+    "title": "Build a Date Partition Path",
+    "fn": "partition_path",
+    "params": "base, date_text",
+    "prompt": "Append year=YYYY/month=MM/day=DD to a base path using a valid YYYY-MM-DD date. Strip trailing slashes from base before joining. For an empty base, return the partition path by itself.",
     "tests": [
       {
         "args": [
-          "env=dev; retries = 3; env=prod"
+          "events/raw/",
+          "2025-04-09"
         ],
-        "expected": {
-          "env": "prod",
-          "retries": "3"
-        }
+        "expected": "events/raw/year=2025/month=04/day=09"
       },
       {
         "args": [
-          "ignored; =x; url=a=b; empty=;"
-        ],
-        "expected": {
-          "url": "a=b",
-          "empty": ""
-        }
-      },
-      {
-        "args": [
-          ""
-        ],
-        "expected": {}
-      },
-      {
-        "args": [
-          "x=1; X=2; x=3"
-        ],
-        "expected": {
-          "X": "2",
-          "x": "3"
-        }
-      }
-    ]
-  },
-  {
-    "id": "sundays-and-month-ends",
-    "category": "Dates & Times",
-    "title": "Sundays and Month Ends",
-    "fn": "sundays_and_month_ends",
-    "params": "start, end",
-    "prompt": "Given two valid YYYY-MM-DD strings, return every Sunday or last day of a month in the inclusive date range. Return YYYY-MM-DD strings in chronological order, and include a date only once if it meets both conditions. Return an empty list if start is after end.",
-    "tests": [
-      {
-        "args": [
-          "2024-03-24",
-          "2024-04-01"
-        ],
-        "expected": [
-          "2024-03-24",
-          "2024-03-31"
-        ]
-      },
-      {
-        "args": [
-          "2024-02-26",
-          "2024-03-04"
-        ],
-        "expected": [
-          "2024-02-29",
-          "2024-03-03"
-        ]
-      },
-      {
-        "args": [
-          "2023-12-31",
-          "2024-01-01"
-        ],
-        "expected": [
-          "2023-12-31"
-        ]
-      },
-      {
-        "args": [
-          "2025-06-03",
-          "2025-06-03"
-        ],
-        "expected": []
-      },
-      {
-        "args": [
-          "2025-03-02",
-          "2025-03-01"
-        ],
-        "expected": []
-      }
-    ]
-  },
-  {
-    "id": "last-day-of-month",
-    "category": "Dates & Times",
-    "title": "Last Day of the Month",
-    "fn": "last_day_of_month",
-    "params": "date_text",
-    "prompt": "Given a valid date string in YYYY-MM-DD format, return the last date of that calendar month in the same format. Handle February in leap years.",
-    "tests": [
-      {
-        "args": [
-          "2024-02-12"
-        ],
-        "expected": "2024-02-29"
-      },
-      {
-        "args": [
-          "2025-02-01"
-        ],
-        "expected": "2025-02-28"
-      },
-      {
-        "args": [
-          "2024-12-01"
-        ],
-        "expected": "2024-12-31"
-      },
-      {
-        "args": [
-          "2000-02-29"
-        ],
-        "expected": "2000-02-29"
-      },
-      {
-        "args": [
-          "1900-02-28"
-        ],
-        "expected": "1900-02-28"
-      }
-    ]
-  },
-  {
-    "id": "missing-daily-partitions",
-    "category": "Dates & Times",
-    "title": "Missing Daily Partitions",
-    "fn": "missing_partitions",
-    "params": "start, end, loaded",
-    "prompt": "Given an inclusive date range and a list of already loaded dates, return the missing dates in chronological order. All dates are valid YYYY-MM-DD strings. The loaded list may be unsorted, contain duplicates or contain dates outside the range. Return an empty list if start is after end.",
-    "tests": [
-      {
-        "args": [
-          "2025-01-01",
-          "2025-01-04",
-          [
-            "2025-01-04",
-            "2025-01-02"
-          ]
-        ],
-        "expected": [
-          "2025-01-01",
-          "2025-01-03"
-        ]
-      },
-      {
-        "args": [
-          "2024-12-31",
-          "2025-01-02",
-          [
-            "2025-01-01",
-            "2025-01-01",
-            "2025-01-03"
-          ]
-        ],
-        "expected": [
-          "2024-12-31",
-          "2025-01-02"
-        ]
-      },
-      {
-        "args": [
-          "2024-02-29",
-          "2024-02-29",
-          []
-        ],
-        "expected": [
+          "s3://bucket/data///",
           "2024-02-29"
-        ]
+        ],
+        "expected": "s3://bucket/data/year=2024/month=02/day=29"
       },
       {
         "args": [
-          "2025-02-25",
-          "2025-02-24",
-          []
+          "",
+          "2025-12-01"
         ],
-        "expected": []
+        "expected": "year=2025/month=12/day=01"
+      },
+      {
+        "args": [
+          "/data",
+          "2025-01-02"
+        ],
+        "expected": "/data/year=2025/month=01/day=02"
       }
     ]
   },
   {
-    "id": "to-utc",
-    "category": "Dates & Times",
-    "title": "Convert an Offset Timestamp to UTC",
-    "fn": "to_utc",
-    "params": "timestamp",
-    "prompt": "Convert a valid YYYY-MM-DDTHH:MM:SS±HH:MM timestamp to UTC. Return YYYY-MM-DDTHH:MM:SSZ. The conversion can cross a calendar day or year.",
+    "id": "split-batches",
+    "category": "Lists & Dictionaries",
+    "title": "Split a List into Batches",
+    "fn": "split_batches",
+    "params": "items, size",
+    "prompt": "Split a list into consecutive batches of at most size items. Preserve the original order, return a list of lists, and keep the final partial batch. Return an empty list for empty input or a size less than one.",
     "tests": [
       {
         "args": [
-          "2025-01-01T00:30:00+02:00"
+          [
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          2
         ],
-        "expected": "2024-12-31T22:30:00Z"
+        "expected": [
+          [
+            2,
+            4
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            10
+          ]
+        ]
       },
       {
         "args": [
-          "2024-02-28T22:15:00-05:00"
+          [
+            1,
+            2
+          ],
+          5
         ],
-        "expected": "2024-02-29T03:15:00Z"
+        "expected": [
+          [
+            1,
+            2
+          ]
+        ]
       },
       {
         "args": [
-          "2025-03-14T12:30:27+00:00"
+          [
+            1,
+            2
+          ],
+          0
         ],
-        "expected": "2025-03-14T12:30:27Z"
+        "expected": []
       },
       {
         "args": [
-          "2025-01-05T05:45:00+05:45"
+          [],
+          3
         ],
-        "expected": "2025-01-05T00:00:00Z"
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b"
+          ],
+          1
+        ],
+        "expected": [
+          [
+            "a"
+          ],
+          [
+            "b"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "parse-optional-integer",
+    "category": "Data Utilities",
+    "title": "Parse an Optional Integer",
+    "fn": "parse_optional_int",
+    "params": "value",
+    "prompt": "Convert a string containing a signed or unsigned ASCII integer into an int. Trim surrounding whitespace. Return None for None, a blank string, or invalid input. Decimal points, commas and internal spaces are invalid.",
+    "tests": [
+      {
+        "args": [
+          "  -0042 "
+        ],
+        "expected": -42
+      },
+      {
+        "args": [
+          null
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "+"
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "12.0"
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          " +18\n"
+        ],
+        "expected": 18
+      },
+      {
+        "args": [
+          "1_000"
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "١٢"
+        ],
+        "expected": null
+      }
+    ]
+  },
+  {
+    "id": "valid-ipv4",
+    "title": "Validate an IPv4 Address",
+    "fn": "valid_ipv4",
+    "params": "text",
+    "prompt": "Return True only for four dot-separated blocks of one to three ASCII digits. Each block must be between 0 and 255 inclusive. Reject whitespace and leading zeros except for the single digit 0.",
+    "tests": [
+      {
+        "args": [
+          "10.0.2.255"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "0.0.0.0"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "01.2.3.4"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "1.2.3.256"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "1.2.3"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "1.2..4"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "1.2.3.4 "
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "+1.2.3.4"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "1.2.3.４"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "1.2.3.4.5"
+        ],
+        "expected": false
       }
     ]
   },
@@ -484,90 +486,6 @@
     ]
   },
   {
-    "id": "split-batches",
-    "category": "Lists & Dictionaries",
-    "title": "Split a List into Batches",
-    "fn": "split_batches",
-    "params": "items, size",
-    "prompt": "Split a list into consecutive batches of at most size items. Preserve the original order, return a list of lists, and keep the final partial batch. Return an empty list for empty input or a size less than one.",
-    "tests": [
-      {
-        "args": [
-          [
-            2,
-            4,
-            6,
-            8,
-            10
-          ],
-          2
-        ],
-        "expected": [
-          [
-            2,
-            4
-          ],
-          [
-            6,
-            8
-          ],
-          [
-            10
-          ]
-        ]
-      },
-      {
-        "args": [
-          [
-            1,
-            2
-          ],
-          5
-        ],
-        "expected": [
-          [
-            1,
-            2
-          ]
-        ]
-      },
-      {
-        "args": [
-          [
-            1,
-            2
-          ],
-          0
-        ],
-        "expected": []
-      },
-      {
-        "args": [
-          [],
-          3
-        ],
-        "expected": []
-      },
-      {
-        "args": [
-          [
-            "a",
-            "b"
-          ],
-          1
-        ],
-        "expected": [
-          [
-            "a"
-          ],
-          [
-            "b"
-          ]
-        ]
-      }
-    ]
-  },
-  {
     "id": "merge-counts",
     "category": "Lists & Dictionaries",
     "title": "Merge Count Dictionaries",
@@ -626,6 +544,719 @@
     ]
   },
   {
+    "id": "parse-settings",
+    "category": "Strings",
+    "title": "Parse Key–Value Settings",
+    "fn": "parse_settings",
+    "params": "text",
+    "prompt": "Parse a semicolon-separated string of key=value settings into a dictionary. Trim each key and value, split on the first equals sign per entry, and skip entries with no equals sign or an empty key. Keep empty values. If a key occurs twice, keep its last value.",
+    "tests": [
+      {
+        "args": [
+          "env=dev; retries = 3; env=prod"
+        ],
+        "expected": {
+          "env": "prod",
+          "retries": "3"
+        }
+      },
+      {
+        "args": [
+          "ignored; =x; url=a=b; empty=;"
+        ],
+        "expected": {
+          "url": "a=b",
+          "empty": ""
+        }
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          "x=1; X=2; x=3"
+        ],
+        "expected": {
+          "X": "2",
+          "x": "3"
+        }
+      }
+    ]
+  },
+  {
+    "id": "duplicate-characters",
+    "category": "Strings",
+    "title": "Duplicate Characters",
+    "fn": "duplicate_characters",
+    "params": "text",
+    "prompt": "Return each character that occurs more than once, once each, in the order of its first appearance. Characters are case-sensitive, and spaces count as characters.",
+    "tests": [
+      {
+        "args": [
+          "banana"
+        ],
+        "expected": [
+          "a",
+          "n"
+        ]
+      },
+      {
+        "args": [
+          "abbaa"
+        ],
+        "expected": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "args": [
+          "AaA  "
+        ],
+        "expected": [
+          "A",
+          " "
+        ]
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          "xyz"
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "first-non-repeating",
+    "category": "Strings",
+    "title": "First Non-Repeating Character",
+    "fn": "first_non_repeating",
+    "params": "text",
+    "prompt": "Return the first character that occurs exactly once in the whole string. Return None when no character qualifies. Treat uppercase and lowercase characters as distinct.",
+    "tests": [
+      {
+        "args": [
+          "swiss"
+        ],
+        "expected": "w"
+      },
+      {
+        "args": [
+          "aabb"
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "aAbBcC"
+        ],
+        "expected": "a"
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "aabcdd"
+        ],
+        "expected": "b"
+      }
+    ]
+  },
+  {
+    "id": "nth-volume",
+    "title": "Nth Highest Daily Volume",
+    "fn": "nth_volume",
+    "params": "volumes, n",
+    "prompt": "Given a dictionary of date strings to integer volumes, return the nth highest distinct volume. Ranks start at 1. Return None for an invalid rank or insufficient distinct values.",
+    "tests": [
+      {
+        "args": [
+          {
+            "Mon": 10,
+            "Tue": 30,
+            "Wed": 30,
+            "Thu": 20
+          },
+          2
+        ],
+        "expected": 20
+      },
+      {
+        "args": [
+          {},
+          1
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          {
+            "a": 2
+          },
+          0
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          {
+            "a": 2,
+            "b": 2
+          },
+          2
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          {
+            "x": 0,
+            "y": 2,
+            "z": 5
+          },
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          {
+            "x": 3
+          },
+          -1
+        ],
+        "expected": null
+      }
+    ]
+  },
+  {
+    "id": "follower-counts",
+    "title": "Count Unique Followers",
+    "fn": "follower_counts",
+    "params": "users, follows",
+    "prompt": "Return a dictionary with a distinct follower count for every user in users, including users with no followers. Each pair is [follower, target]. Ignore self-follows and repeated pairs. Both IDs are in users.",
+    "tests": [
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c",
+              "b"
+            ],
+            [
+              "c",
+              "c"
+            ]
+          ]
+        ],
+        "expected": {
+          "a": 0,
+          "b": 2,
+          "c": 0
+        }
+      },
+      {
+        "args": [
+          [],
+          []
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            "u"
+          ],
+          []
+        ],
+        "expected": {
+          "u": 0
+        }
+      },
+      {
+        "args": [
+          [
+            "x",
+            "y"
+          ],
+          [
+            [
+              "x",
+              "y"
+            ],
+            [
+              "y",
+              "x"
+            ]
+          ]
+        ],
+        "expected": {
+          "x": 1,
+          "y": 1
+        }
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            [
+              "b",
+              "c"
+            ],
+            [
+              "b",
+              "a"
+            ]
+          ]
+        ],
+        "expected": {
+          "a": 1,
+          "b": 0,
+          "c": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "enrich-orders",
+    "title": "Attach Customer Regions",
+    "fn": "enrich_orders",
+    "params": "orders, customers",
+    "prompt": "Each order is [order_id, customer_id]. Each customer update is [customer_id, region]. Return [order_id, region] pairs in order input order. Use the last update for a customer and None for unknown IDs. An empty region is valid.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              "u"
+            ],
+            [
+              2,
+              "v"
+            ],
+            [
+              3,
+              "u"
+            ]
+          ],
+          [
+            [
+              "u",
+              "CA"
+            ],
+            [
+              "u",
+              "US"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            "US"
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            3,
+            "US"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [],
+          [
+            [
+              "a",
+              "EU"
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              "x"
+            ]
+          ],
+          []
+        ],
+        "expected": [
+          [
+            3,
+            null
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              "u"
+            ],
+            [
+              1,
+              "u"
+            ]
+          ],
+          [
+            [
+              "u",
+              ""
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            ""
+          ],
+          [
+            1,
+            ""
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "b"
+            ],
+            [
+              2,
+              "a"
+            ]
+          ],
+          [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "B"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            "B"
+          ],
+          [
+            2,
+            "A"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "event-ids",
+    "title": "Extract IDs from JSON Lines",
+    "fn": "event_ids",
+    "params": "lines",
+    "prompt": "Each string is a separate JSON document or malformed input. Return the nonempty string values at event.id in input order, preserving duplicates. Skip invalid JSON, wrong shapes and other ID types.",
+    "tests": [
+      {
+        "args": [
+          [
+            "{\"event\":{\"id\":\"p1\"}}",
+            "{}",
+            "oops",
+            "{\"event\":{\"id\":2}}"
+          ]
+        ],
+        "expected": [
+          "p1"
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "null",
+            "[]",
+            "{\"event\":null}",
+            "{\"event\":3}"
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "{\"event\":{\"id\":\"\"}}",
+            "{\"event\":{\"id\":\"0\"}}"
+          ]
+        ],
+        "expected": [
+          "0"
+        ]
+      },
+      {
+        "args": [
+          [
+            "{\"event\":{\"id\":\"a\"}}",
+            "{\"event\":{\"id\":\"a\"}}"
+          ]
+        ],
+        "expected": [
+          "a",
+          "a"
+        ]
+      },
+      {
+        "args": [
+          [
+            "{\"id\":\"x\"}",
+            " {\"event\": {\"id\":\"é\"}}"
+          ]
+        ],
+        "expected": [
+          "é"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "csv-column",
+    "title": "Read the Third CSV Field",
+    "fn": "csv_column",
+    "params": "lines",
+    "prompt": "Each input string is one valid comma-separated CSV record without a header. Double quotes may enclose commas or escaped quotes. Return the third field as text from each row that has one, preserving order and empty fields.",
+    "tests": [
+      {
+        "args": [
+          [
+            "A,\"New York, NY\",42",
+            "B,CA,\"x,y\"",
+            "C,UK"
+          ]
+        ],
+        "expected": [
+          "42",
+          "x,y"
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "x,y,",
+            "a,b,,d"
+          ]
+        ],
+        "expected": [
+          "",
+          ""
+        ]
+      },
+      {
+        "args": [
+          [
+            "",
+            "x,y,z,k",
+            "a,b,\"say \"\"hi\"\"\""
+          ]
+        ],
+        "expected": [
+          "z",
+          "say \"hi\""
+        ]
+      },
+      {
+        "args": [
+          [
+            "a,b, 9",
+            "x,y,0"
+          ]
+        ],
+        "expected": [
+          " 9",
+          "0"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "last-day-of-month",
+    "category": "Dates & Times",
+    "title": "Last Day of the Month",
+    "fn": "last_day_of_month",
+    "params": "date_text",
+    "prompt": "Given a valid date string in YYYY-MM-DD format, return the last date of that calendar month in the same format. Handle February in leap years.",
+    "tests": [
+      {
+        "args": [
+          "2024-02-12"
+        ],
+        "expected": "2024-02-29"
+      },
+      {
+        "args": [
+          "2025-02-01"
+        ],
+        "expected": "2025-02-28"
+      },
+      {
+        "args": [
+          "2024-12-01"
+        ],
+        "expected": "2024-12-31"
+      },
+      {
+        "args": [
+          "2000-02-29"
+        ],
+        "expected": "2000-02-29"
+      },
+      {
+        "args": [
+          "1900-02-28"
+        ],
+        "expected": "1900-02-28"
+      }
+    ]
+  },
+  {
+    "id": "sundays-and-month-ends",
+    "category": "Dates & Times",
+    "title": "Sundays and Month Ends",
+    "fn": "sundays_and_month_ends",
+    "params": "start, end",
+    "prompt": "Given two valid YYYY-MM-DD strings, return every Sunday or last day of a month in the inclusive date range. Return YYYY-MM-DD strings in chronological order, and include a date only once if it meets both conditions. Return an empty list if start is after end.",
+    "tests": [
+      {
+        "args": [
+          "2024-03-24",
+          "2024-04-01"
+        ],
+        "expected": [
+          "2024-03-24",
+          "2024-03-31"
+        ]
+      },
+      {
+        "args": [
+          "2024-02-26",
+          "2024-03-04"
+        ],
+        "expected": [
+          "2024-02-29",
+          "2024-03-03"
+        ]
+      },
+      {
+        "args": [
+          "2023-12-31",
+          "2024-01-01"
+        ],
+        "expected": [
+          "2023-12-31"
+        ]
+      },
+      {
+        "args": [
+          "2025-06-03",
+          "2025-06-03"
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          "2025-03-02",
+          "2025-03-01"
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "to-utc",
+    "category": "Dates & Times",
+    "title": "Convert an Offset Timestamp to UTC",
+    "fn": "to_utc",
+    "params": "timestamp",
+    "prompt": "Convert a valid YYYY-MM-DDTHH:MM:SS±HH:MM timestamp to UTC. Return YYYY-MM-DDTHH:MM:SSZ. The conversion can cross a calendar day or year.",
+    "tests": [
+      {
+        "args": [
+          "2025-01-01T00:30:00+02:00"
+        ],
+        "expected": "2024-12-31T22:30:00Z"
+      },
+      {
+        "args": [
+          "2024-02-28T22:15:00-05:00"
+        ],
+        "expected": "2024-02-29T03:15:00Z"
+      },
+      {
+        "args": [
+          "2025-03-14T12:30:27+00:00"
+        ],
+        "expected": "2025-03-14T12:30:27Z"
+      },
+      {
+        "args": [
+          "2025-01-05T05:45:00+05:45"
+        ],
+        "expected": "2025-01-05T00:00:00Z"
+      }
+    ]
+  },
+  {
     "id": "normalize-column-name",
     "category": "Data Utilities",
     "title": "Normalize a Column Name",
@@ -665,7 +1296,7 @@
     "title": "Extract a Log Level",
     "fn": "log_level",
     "params": "line",
-    "prompt": "A valid log line starts with a bracketed level such as [INFO] or [ERROR]. Ignore leading whitespace and return the uppercase level. The only recognized levels are DEBUG, INFO, WARN and ERROR. Return None for malformed lines or an unknown level.",
+    "prompt": "A valid log line starts with a bracketed level such as [INFO] or [ERROR]. Ignore leading whitespace and return the uppercase level. The only recognized levels are DEBUG, INFO, WARN and ERROR. Return None for malformed lines or an unknown level. Match levels case-insensitively.",
     "tests": [
       {
         "args": [
@@ -706,92 +1337,719 @@
     ]
   },
   {
-    "id": "partition-path",
-    "category": "Data Utilities",
-    "title": "Build a Date Partition Path",
-    "fn": "partition_path",
-    "params": "base, date_text",
-    "prompt": "Append year=YYYY/month=MM/day=DD to a base path using a valid YYYY-MM-DD date. Strip trailing slashes from base before joining. For an empty base, return the partition path by itself.",
+    "id": "peak-window",
+    "title": "Peak Consecutive Volume",
+    "fn": "peak_window",
+    "params": "counts, width",
+    "prompt": "Return the largest sum over exactly width consecutive integer changes. Changes may be negative. Return None if width is nonpositive or no full window exists. Aim for one pass.",
     "tests": [
       {
         "args": [
-          "events/raw/",
-          "2025-04-09"
+          [
+            2,
+            -3,
+            6,
+            1,
+            0
+          ],
+          2
         ],
-        "expected": "events/raw/year=2025/month=04/day=09"
+        "expected": 7
       },
       {
         "args": [
-          "s3://bucket/data///",
-          "2024-02-29"
+          [],
+          1
         ],
-        "expected": "s3://bucket/data/year=2024/month=02/day=29"
+        "expected": null
       },
       {
         "args": [
-          "",
-          "2025-12-01"
+          [
+            1
+          ],
+          2
         ],
-        "expected": "year=2025/month=12/day=01"
+        "expected": null
       },
       {
         "args": [
-          "/data",
-          "2025-01-02"
+          [
+            4
+          ],
+          0
         ],
-        "expected": "/data/year=2025/month=01/day=02"
+        "expected": null
+      },
+      {
+        "args": [
+          [
+            -5,
+            -3,
+            -1
+          ],
+          2
+        ],
+        "expected": -4
+      },
+      {
+        "args": [
+          [
+            1,
+            0,
+            1
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [
+            2,
+            3,
+            1
+          ],
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            9,
+            2,
+            0
+          ],
+          2
+        ],
+        "expected": 11
       }
     ]
   },
   {
-    "id": "parse-optional-integer",
-    "category": "Data Utilities",
-    "title": "Parse an Optional Integer",
-    "fn": "parse_optional_int",
-    "params": "value",
-    "prompt": "Convert a string containing a signed or unsigned ASCII integer into an int. Trim surrounding whitespace. Return None for None, a blank string, or invalid input. Decimal points, commas and internal spaces are invalid.",
+    "id": "missing-daily-partitions",
+    "category": "Dates & Times",
+    "title": "Missing Daily Partitions",
+    "fn": "missing_partitions",
+    "params": "start, end, loaded",
+    "prompt": "Given an inclusive date range and a list of already loaded dates, return the missing dates in chronological order. All dates are valid YYYY-MM-DD strings. The loaded list may be unsorted, contain duplicates or contain dates outside the range. Return an empty list if start is after end.",
     "tests": [
       {
         "args": [
-          "  -0042 "
+          "2025-01-01",
+          "2025-01-04",
+          [
+            "2025-01-04",
+            "2025-01-02"
+          ]
         ],
-        "expected": -42
+        "expected": [
+          "2025-01-01",
+          "2025-01-03"
+        ]
       },
       {
         "args": [
-          null
+          "2024-12-31",
+          "2025-01-02",
+          [
+            "2025-01-01",
+            "2025-01-01",
+            "2025-01-03"
+          ]
         ],
-        "expected": null
+        "expected": [
+          "2024-12-31",
+          "2025-01-02"
+        ]
       },
       {
         "args": [
-          "+"
+          "2024-02-29",
+          "2024-02-29",
+          []
         ],
-        "expected": null
+        "expected": [
+          "2024-02-29"
+        ]
       },
       {
         "args": [
-          "12.0"
+          "2025-02-25",
+          "2025-02-24",
+          []
         ],
-        "expected": null
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "schema-drift",
+    "title": "Compare Two Schemas",
+    "fn": "schema_drift",
+    "params": "left, right",
+    "prompt": "Two lists contain column names from two exports. Return an alphabetically sorted list of names present in exactly one export. Repetitions within one export have no effect. Compare case-sensitively.",
+    "tests": [
+      {
+        "args": [
+          [
+            "id",
+            "time",
+            "id"
+          ],
+          [
+            "ts",
+            "id"
+          ]
+        ],
+        "expected": [
+          "time",
+          "ts"
+        ]
       },
       {
         "args": [
-          " +18\n"
+          [],
+          []
         ],
-        "expected": 18
+        "expected": []
       },
       {
         "args": [
-          "1_000"
+          [
+            "x",
+            "x"
+          ],
+          []
         ],
-        "expected": null
+        "expected": [
+          "x"
+        ]
       },
       {
         "args": [
-          "١٢"
+          [
+            "B",
+            "a"
+          ],
+          [
+            "a",
+            "b"
+          ]
         ],
-        "expected": null
+        "expected": [
+          "B",
+          "b"
+        ]
+      },
+      {
+        "args": [
+          [
+            "b",
+            "a"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "mean-word-length",
+    "title": "Mean Word Length",
+    "fn": "mean_word_length",
+    "params": "text",
+    "prompt": "Return the average number of characters per whitespace-delimited word as a float. Include punctuation. Return None for no words. Do not round.",
+    "tests": [
+      {
+        "args": [
+          "a bee cats"
+        ],
+        "expected": 2.6666666666666665,
+        "expectedType": "float"
+      },
+      {
+        "args": [
+          " \n "
+        ],
+        "expected": null,
+        "expectedType": "float"
+      },
+      {
+        "args": [
+          "a\tb"
+        ],
+        "expected": 1,
+        "expectedType": "float"
+      },
+      {
+        "args": [
+          "good!"
+        ],
+        "expected": 5,
+        "expectedType": "float"
+      },
+      {
+        "args": [
+          "é  12"
+        ],
+        "expected": 1.5,
+        "expectedType": "float"
+      }
+    ]
+  },
+  {
+    "id": "max-jobs",
+    "title": "Fit Jobs into a Budget",
+    "fn": "max_jobs",
+    "params": "costs, budget",
+    "prompt": "Each job has a nonnegative integer cost and can run once. Choose any subset. Return the largest number of jobs whose total cost does not exceed the nonnegative budget.",
+    "tests": [
+      {
+        "args": [
+          [
+            9,
+            4,
+            3,
+            3
+          ],
+          10
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            0,
+            0,
+            1
+          ],
+          0
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [],
+          20
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            5,
+            5,
+            5
+          ],
+          10
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [
+            7,
+            8
+          ],
+          6
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            3,
+            1,
+            1
+          ],
+          6
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  {
+    "id": "top-tables",
+    "title": "Most Read Tables",
+    "fn": "top_tables",
+    "params": "lines, k",
+    "prompt": "Each audit line contains a user, action and table separated by whitespace. Count only lines with exactly three fields and the action READ. Return up to k distinct table names by descending read count, breaking ties alphabetically. Return [] for k below 1.",
+    "tests": [
+      {
+        "args": [
+          [
+            "u READ z",
+            "u READ a",
+            "v READ z",
+            "v WRITE b",
+            "w READ b"
+          ],
+          2
+        ],
+        "expected": [
+          "z",
+          "a"
+        ]
+      },
+      {
+        "args": [
+          [],
+          1
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "x READ t"
+          ],
+          0
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "u READ a b",
+            "u READ",
+            "bad",
+            "u read c",
+            " u  READ\tb "
+          ],
+          4
+        ],
+        "expected": [
+          "b"
+        ]
+      },
+      {
+        "args": [
+          [
+            "u READ z",
+            "u READ a"
+          ],
+          1
+        ],
+        "expected": [
+          "a"
+        ]
+      },
+      {
+        "args": [
+          [
+            "x READ x",
+            "x READ x"
+          ],
+          4
+        ],
+        "expected": [
+          "x"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "latest-active",
+    "title": "Latest Active Devices",
+    "fn": "latest_active",
+    "params": "events",
+    "prompt": "Each event is [device, version, active] with an integer version and a boolean status. Return active device names alphabetically using the highest version per device. For a version tie, the last input wins.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "b",
+              3,
+              true
+            ],
+            [
+              "a",
+              2,
+              false
+            ],
+            [
+              "a",
+              1,
+              true
+            ],
+            [
+              "z",
+              5,
+              true
+            ]
+          ]
+        ],
+        "expected": [
+          "b",
+          "z"
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              1,
+              true
+            ],
+            [
+              "a",
+              1,
+              false
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              0,
+              false
+            ],
+            [
+              "x",
+              0,
+              true
+            ]
+          ]
+        ],
+        "expected": [
+          "x"
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "z",
+              1,
+              true
+            ],
+            [
+              "a",
+              5,
+              true
+            ],
+            [
+              "z",
+              0,
+              false
+            ]
+          ]
+        ],
+        "expected": [
+          "a",
+          "z"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "session-counts",
+    "title": "Count Sessions per User",
+    "fn": "session_counts",
+    "params": "events, gap",
+    "prompt": "Each pair is [user, minute]. Input may be out of order. A user’s first event starts a session. Start another only when the gap since their previous event exceeds gap minutes. Return a dictionary of session counts. The threshold is nonnegative.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "a",
+              40
+            ],
+            [
+              "b",
+              9
+            ],
+            [
+              "a",
+              0
+            ],
+            [
+              "a",
+              10
+            ]
+          ],
+          10
+        ],
+        "expected": {
+          "a": 2,
+          "b": 1
+        }
+      },
+      {
+        "args": [
+          [],
+          4
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            [
+              "u",
+              0
+            ],
+            [
+              "u",
+              0
+            ],
+            [
+              "u",
+              1
+            ]
+          ],
+          0
+        ],
+        "expected": {
+          "u": 2
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              3
+            ],
+            [
+              "x",
+              1
+            ],
+            [
+              "x",
+              2
+            ]
+          ],
+          1
+        ],
+        "expected": {
+          "x": 1
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              2
+            ],
+            [
+              "y",
+              3
+            ],
+            [
+              "x",
+              5
+            ],
+            [
+              "y",
+              5
+            ]
+          ],
+          2
+        ],
+        "expected": {
+          "x": 2,
+          "y": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "utc-totals",
+    "title": "Aggregate by UTC Day",
+    "fn": "utc_totals",
+    "params": "events",
+    "prompt": "Each pair is [timestamp, amount] with a valid YYYY-MM-DDTHH:MM:SS±HH:MM timestamp and a signed integer amount. Return a dictionary of UTC dates (YYYY-MM-DD) to totals. Include zero totals.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "2025-01-01T00:30:00+01:00",
+              7
+            ],
+            [
+              "2024-12-31T22:00:00+00:00",
+              2
+            ]
+          ]
+        ],
+        "expected": {
+          "2024-12-31": 9
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            [
+              "2024-03-01T00:00:00+01:00",
+              0
+            ]
+          ]
+        ],
+        "expected": {
+          "2024-02-29": 0
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "2025-06-01T23:00:00-02:00",
+              4
+            ],
+            [
+              "2025-06-02T02:00:00+00:00",
+              -4
+            ]
+          ]
+        ],
+        "expected": {
+          "2025-06-02": 0
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "2024-12-31T23:00:00-01:00",
+              3
+            ],
+            [
+              "2024-12-31T23:00:00+01:00",
+              1
+            ]
+          ]
+        ],
+        "expected": {
+          "2025-01-01": 3,
+          "2024-12-31": 1
+        }
       }
     ]
   }

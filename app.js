@@ -1,7 +1,18 @@
+import { loadBank, loadMock, saveMock, selection, exerciseUrl } from './bank.js';
+import { topics } from './lessons.js';
+import { isSolved, rememberSolved } from './progress.js';
+
+const params = new URLSearchParams(location.search);
+const label = document.querySelector('#question-index');
+let mock;
+function currentRound() {
+  return !!mock && mock.token === params.get('mock') && mock.token === loadMock()?.token;
+}
+
 const loading = document.querySelector('#loading');
 const editor = document.querySelector('#answer');
-const resultStatus = document.querySelector('#result-status');
-const detail = document.querySelector('#result-detail');
+const resultStatus = document.querySelector('#status');
+const detail = document.querySelector('#result');
 const saveStatus = document.querySelector('#save-status');
 const runButton = document.querySelector('#run');
 const submitButton = document.querySelector('#submit');
@@ -15,7 +26,7 @@ function progressKey(id) {
 
 function getProgress(id) {
   try {
-    const progress = JSON.parse(localStorage.getItem(progressKey(id)));
+    const progress = mock ? mock.drafts[id] : JSON.parse(localStorage.getItem(progressKey(id)));
     if (typeof progress?.code === 'string') return progress;
   } catch {
     // Practice still works without local browser storage.
@@ -24,7 +35,19 @@ function getProgress(id) {
 }
 
 function saveProgress(id, passed = false) {
+  if (passed) {
+    rememberSolved(id);
+    label.classList.add('completed');
+  }
   try {
+    if (mock) {
+      if (!currentRound()) throw new Error('Round expired');
+      mock.drafts[id] = {code: editor.value, passed};
+      if (passed && !mock.passed.includes(id)) mock.passed.push(id);
+      saveMock(mock);
+      saveStatus.textContent = 'Saved in this round';
+      return;
+    }
     localStorage.setItem(progressKey(id), JSON.stringify({ code: editor.value, passed }));
     saveStatus.textContent = 'Saved in this browser';
   } catch {
@@ -37,39 +60,6 @@ function makeElement(tag, content, className) {
   if (content !== undefined) el.textContent = content;
   if (className) el.className = className;
   return el;
-}
-
-function exerciseHref(exercise) {
-  return '?id=' + encodeURIComponent(exercise.id);
-}
-
-function showDirectory(exercises) {
-  const directory = document.querySelector('#exercise-list');
-  const groups = new Map();
-  let completed = 0;
-
-  for (const exercise of exercises) {
-    if (!groups.has(exercise.category)) {
-      const section = makeElement('section', undefined, 'group');
-      const list = makeElement('ol');
-      section.append(makeElement('h2', exercise.category), list);
-      directory.append(section);
-      groups.set(exercise.category, list);
-    }
-
-    const item = makeElement('li');
-    const link = makeElement('a', exercise.title, 'exercise-link');
-    link.href = exerciseHref(exercise);
-    if (getProgress(exercise.id)?.passed) {
-      completed++;
-      link.append(makeElement('span', 'Passed', 'passed'));
-    }
-    item.append(link);
-    groups.get(exercise.category).append(item);
-  }
-
-  document.querySelector('#completion').textContent = completed + ' / ' + exercises.length + ' completed';
-  document.querySelector('#directory').hidden = false;
 }
 
 function pythonLiteral(value) {
@@ -104,7 +94,7 @@ function runPython(payload) {
     }
 
     try {
-      worker ??= new Worker('./python-worker.js', { type: 'module' });
+      worker ??= new Worker('./python-worker.js?v=2', { type: 'module' });
     } catch {
       stop('Your browser could not start Python.');
       return;
@@ -151,15 +141,16 @@ async function evaluateAnswer(exercise, checking) {
       return;
     }
 
-    const [example] = response.results;
+    const failed = response.results.findIndex(result => !result.passed);
+    const example = response.results[Math.max(failed, 0)];
     const count = response.results.filter(result => result.passed).length;
     if (checking && count === tests.length && editor.value === code) {
       saveProgress(exercise.id, true);
-      setStatus('Passed all ' + tests.length + ' test cases.', 'passed');
+      setStatus('Passed all test cases.', 'passed');
     } else if (checking && count === tests.length) {
       setStatus('The submitted code passed. Submit your latest edits to check them.');
     } else if (checking) {
-      const failed = response.results.findIndex(result => !result.passed);
+      showDetail('Input', exercise.fn + '(' + tests[failed].args.map(pythonLiteral).join(', ') + ')');
       setStatus('Passed ' + count + ' of ' + tests.length + ' cases. Case ' + (failed + 1) + ' failed.', 'error');
     } else {
       setStatus(example.passed ? 'Example passed.' : 'Example did not pass.', example.passed ? 'passed' : 'error');
@@ -167,7 +158,7 @@ async function evaluateAnswer(exercise, checking) {
 
     if (example.error) {
       showDetail('Python error', example.error);
-    } else if (example.actual !== undefined) {
+    } else if ((!checking || failed >= 0) && example.actual !== undefined) {
       showDetail('Expected', example.expected);
       showDetail('Your return value', example.actual);
     }
@@ -179,25 +170,21 @@ async function evaluateAnswer(exercise, checking) {
   }
 }
 
-function showExercise(exercise, next) {
+function showExercise(exercise, topic) {
   document.title = exercise.title + ' | Python Practice';
-  document.querySelector('#category').textContent = exercise.category;
+  label.textContent = mock ? 'Mock Interview' : topic ? 'Learn · Exercise' : 'Practice';
+  label.classList.toggle('completed', mock ? mock.passed.includes(exercise.id) : isSolved(exercise.id));
   document.querySelector('#question-title').textContent = exercise.title;
   document.querySelector('#question').textContent = exercise.prompt;
   const example = exercise.tests[0];
   document.querySelector('#example').textContent =
-    exercise.fn + '(' + example.args.map(pythonLiteral).join(', ') + ')\n' + pythonLiteral(example.expected);
+    exercise.fn + '(' + example.args.map(pythonLiteral).join(', ') + ')';
+  document.querySelector('#expected').textContent = pythonLiteral(example.expected);
 
   const progress = getProgress(exercise.id);
   editor.value = progress?.code ?? ('def ' + exercise.fn + '(' + exercise.params + '):\n    pass\n');
-  if (progress) saveStatus.textContent = 'Saved in this browser';
-  if (progress?.passed) setStatus('Passed all ' + exercise.tests.length + ' test cases.', 'passed');
-
-  if (next) {
-    const nextLink = document.querySelector('#next-exercise');
-    nextLink.href = exerciseHref(next);
-    nextLink.hidden = false;
-  }
+  if (progress) saveStatus.textContent = mock ? 'Saved in this round' : 'Saved in this browser';
+  if (progress?.passed) setStatus('Passed all test cases.', 'passed');
 
   editor.addEventListener('input', () => {
     saveProgress(exercise.id);
@@ -225,26 +212,99 @@ function showExercise(exercise, next) {
 
   runButton.addEventListener('click', () => evaluateAnswer(exercise, false));
   submitButton.addEventListener('click', () => evaluateAnswer(exercise, true));
-  document.querySelector('#exercise-nav').hidden = false;
   document.querySelector('#exercise').hidden = false;
+}
+
+function setupNavigation(exercise, bank, topic) {
+  const back = document.querySelector('#exercise-back');
+  const next = document.querySelector('#next-exercise');
+  const id = exercise.id;
+  if (mock) {
+    const step = mock.ids.indexOf(id);
+    back.textContent = '← Mock Interview';
+    back.href = './?mode=mock';
+    const nav = document.querySelector('#mock-navigation');
+    nav.hidden = false;
+    nav.append(makeElement('span', 'Question ' + (step + 1) + ' of ' + mock.ids.length, 'muted'));
+    if (!mock.finished) {
+      mock.step = step;
+      saveMock(mock);
+      const forward = makeElement('button', step === mock.ids.length - 1 ? 'Finish round' : 'Next question →');
+      forward.onclick = () => {
+        if (!currentRound()) return location.replace(back.href);
+        if (step === mock.ids.length - 1) {
+          mock.finished = true;
+          saveMock(mock);
+          location.assign(back.href);
+        } else {
+          mock.step++;
+          saveMock(mock);
+          location.assign(exerciseUrl(mock.ids[mock.step], {mock: mock.token}));
+        }
+      };
+      nav.append(forward);
+    }
+    return;
+  }
+  const practice = params.get('practice') || 'all';
+  const format = params.get('format') || 'all';
+  const context = topic ? {from: topic.id} : {practice, format};
+  back.href = topic ? './?topic=' + topic.id : './?' + new URLSearchParams({mode:'practice',topic:practice,format});
+  back.textContent = topic ? '← ' + topic.number + ' ' + topic.title : '← Practice';
+  const ids = topic ? topic.learn : selection(bank, practice, format).map(q => q.id);
+  const index = ids.indexOf(id);
+  if (index >= 0 && index + 1 < ids.length) {
+    next.href = exerciseUrl(ids[index + 1], context);
+    next.hidden = false;
+  } else if (topic) {
+    next.href = back.href;
+    next.textContent = 'Return to lesson →';
+    next.hidden = false;
+  }
+}
+
+function setupEditor() {
+  const panel = document.querySelector('.panel');
+  const expand = document.querySelector('#maximize');
+  let view;
+  function toggle() {
+    const active = panel.classList.toggle('expanded');
+    expand.title = active ? 'Restore editor' : 'Expand editor';
+    expand.setAttribute('aria-label', expand.title);
+    expand.setAttribute('aria-pressed', String(active));
+    view?.requestMeasure();
+    (view || editor).focus();
+  }
+  expand.addEventListener('click', toggle);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.defaultPrevented && panel.classList.contains('expanded')) toggle();
+  });
+  import('./editor/python-editor.js?v=1').then(({mount}) => {
+    view = mount(editor, document.querySelector('#cursor-position'), () => runButton.click());
+    document.querySelector('#editor-meta').hidden = false;
+  }).catch(() => { /* The native editor remains fully usable. */ });
 }
 
 async function initialize() {
   try {
-    const response = await fetch('./exercises.json');
-    if (!response.ok) throw new Error('The exercise list could not load. Refresh the page to try again.');
-    const exercises = await response.json();
-    const id = new URLSearchParams(location.search).get('id');
-    if (id) {
-      const index = exercises.findIndex(exercise => exercise.id === id);
-      if (index === -1) throw new Error('Exercise not found. Choose an exercise from the home page.');
-      showExercise(exercises[index], exercises[index + 1]);
-    } else {
-      showDirectory(exercises);
+    const bank = new Map((await loadBank()).map(q => [q.id,q]));
+    const id = params.get('id');
+    const exercise = bank.get(id);
+    if (!exercise) throw new Error('Exercise not found. Choose another question from Practice.');
+    if (params.has('mock')) {
+      mock = loadMock();
+      if (!currentRound() || !mock.ids.includes(id)) {
+        location.replace('./?mode=mock');
+        return;
+      }
+      window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
     }
+    const topic = topics.find(t => t.id === params.get('from') && t.learn.includes(id));
+    setupNavigation(exercise, bank, topic);
+    showExercise(exercise, topic);
+    setupEditor();
     loading.hidden = true;
   } catch (error) {
-    document.querySelector('#exercise-nav').hidden = false;
     loading.textContent = error.message;
   }
 }
