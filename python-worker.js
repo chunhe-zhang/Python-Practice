@@ -29,6 +29,12 @@ def same_value(actual, expected):
         )
     return actual == expected
 
+def stream_items(rows, limit):
+    for index, row in enumerate(rows):
+        if limit is not None and index >= limit:
+            raise ValueError("Stop reading immediately after the first failure.")
+        yield row
+
 def grade():
     request = json.loads(python_practice_payload)
     function_name = request["fn"]
@@ -57,6 +63,9 @@ def grade():
                 if not callable(function):
                     raise TypeError(f"Define a function named {function_name}.")
                 args = case["args"]
+                if "streamArg" in case:
+                    index = case["streamArg"]
+                    args[index] = stream_items(args[index], case.get("readLimit"))
                 actual = function(*args)
                 result["actual"] = repr_value.repr(actual)
                 result["passed"] = same_value(actual, case["expected"])

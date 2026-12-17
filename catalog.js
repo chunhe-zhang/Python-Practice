@@ -1,6 +1,6 @@
 import { isSolved, lessonDone, setLessonDone } from './progress.js';
-import { chapters, topics } from './lessons.js';
-import { formatLabels, exerciseUrl, loadBank, selection, matches, sources, draw, loadMock, saveMock } from './bank.js';
+import { chapters, topics } from './lessons.js?v=3';
+import { formatLabels, exerciseUrl, loadBank, selection, matches, sources, draw, loadMock, saveMock } from './bank.js?v=3';
 
 const params = new URLSearchParams(location.search);
 if (params.has('id')) location.replace('./exercise.html' + location.search);
@@ -214,7 +214,7 @@ function exerciseList(exercises, from = {}) {
     if (!from.from) {
       const labels = [];
       if (matches(exercise, 'interview')) labels.push('Interview adaptation');
-      if (matches(exercise, 'mixed')) labels.push('Mixed skills');
+      if (matches(exercise, 'mixed')) labels.push('Independent practice');
       title.append(node('small', labels.join(' · ') || 'Lesson exercise', 'exercise-type'));
     }
     item.append(node('span', String(list.childElementCount + 1).padStart(2, '0'), 'exercise-index'), title);

@@ -1,5 +1,5 @@
-import { loadBank, loadMock, saveMock, selection, exerciseUrl } from './bank.js';
-import { topics } from './lessons.js';
+import { loadBank, loadMock, saveMock, selection, exerciseUrl } from './bank.js?v=3';
+import { topics } from './lessons.js?v=3';
 import { isSolved, rememberSolved } from './progress.js';
 
 const params = new URLSearchParams(location.search);
@@ -73,6 +73,12 @@ function pythonLiteral(value) {
   return JSON.stringify(value);
 }
 
+function callText(exercise, test) {
+  const args = test.args.map((arg, i) => i === test.streamArg
+    ? 'iter(' + pythonLiteral(arg) + ')' : pythonLiteral(arg));
+  return exercise.fn + '(' + args.join(', ') + ')';
+}
+
 function setStatus(message, state = '') {
   resultStatus.textContent = message;
   resultStatus.className = 'muted ' + state;
@@ -94,7 +100,7 @@ function runPython(payload) {
     }
 
     try {
-      worker ??= new Worker('./python-worker.js?v=2', { type: 'module' });
+      worker ??= new Worker('./python-worker.js?v=3', { type: 'module' });
     } catch {
       stop('Your browser could not start Python.');
       return;
@@ -150,7 +156,7 @@ async function evaluateAnswer(exercise, checking) {
     } else if (checking && count === tests.length) {
       setStatus('The submitted code passed. Submit your latest edits to check them.');
     } else if (checking) {
-      showDetail('Input', exercise.fn + '(' + tests[failed].args.map(pythonLiteral).join(', ') + ')');
+      showDetail('Input', callText(exercise, tests[failed]));
       setStatus('Passed ' + count + ' of ' + tests.length + ' cases. Case ' + (failed + 1) + ' failed.', 'error');
     } else {
       setStatus(example.passed ? 'Example passed.' : 'Example did not pass.', example.passed ? 'passed' : 'error');
@@ -178,7 +184,7 @@ function showExercise(exercise, topic) {
   document.querySelector('#question').textContent = exercise.prompt;
   const example = exercise.tests[0];
   document.querySelector('#example').textContent =
-    exercise.fn + '(' + example.args.map(pythonLiteral).join(', ') + ')';
+    callText(exercise, example);
   document.querySelector('#expected').textContent = pythonLiteral(example.expected);
 
   const progress = getProgress(exercise.id);

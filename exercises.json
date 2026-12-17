@@ -2052,5 +2052,4416 @@
         }
       }
     ]
+  },
+  {
+    "id": "bad-positions",
+    "fn": "bad_positions",
+    "title": "Locate Blank Fields",
+    "params": "fields",
+    "prompt": "Return the 1-based positions of missing fields. Each field is a string or None. A string is missing if empty or all whitespace. Keep the original positions.",
+    "tests": [
+      {
+        "args": [
+          [
+            "x",
+            " ",
+            null,
+            "0"
+          ]
+        ],
+        "expected": [
+          2,
+          3
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            ""
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            "0",
+            " no "
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            null,
+            "\n",
+            "X",
+            "\t"
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "paired-deltas",
+    "fn": "paired_deltas",
+    "title": "Compare Aligned Readings",
+    "params": "before, after",
+    "prompt": "Return a list of after minus before at each position. If either reading is None, keep None at that position. Return None for unequal list lengths. Other readings are integers.",
+    "tests": [
+      {
+        "args": [
+          [
+            5,
+            null,
+            0
+          ],
+          [
+            2,
+            7,
+            0
+          ]
+        ],
+        "expected": [
+          -3,
+          null,
+          0
+        ]
+      },
+      {
+        "args": [
+          [],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            1
+          ],
+          []
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          [],
+          [
+            1
+          ]
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          [
+            1,
+            3
+          ],
+          [
+            null,
+            9
+          ]
+        ],
+        "expected": [
+          null,
+          6
+        ]
+      },
+      {
+        "args": [
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "expected": [
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "group-stats",
+    "fn": "group_stats",
+    "title": "Profile Measurements by Site",
+    "params": "rows",
+    "prompt": "Each row is [site, reading]. For each site return [number of recorded readings, sum, minimum, maximum] in a dictionary keyed by site. Ignore None readings. A site with only missing values gets [0, 0, None, None].",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "A",
+              -2
+            ],
+            [
+              "B",
+              null
+            ],
+            [
+              "A",
+              0
+            ]
+          ]
+        ],
+        "expected": {
+          "A": [
+            2,
+            -2,
+            -2,
+            0
+          ],
+          "B": [
+            0,
+            0,
+            null,
+            null
+          ]
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              0
+            ]
+          ]
+        ],
+        "expected": {
+          "x": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              -5
+            ],
+            [
+              "x",
+              -3
+            ],
+            [
+              "x",
+              null
+            ]
+          ]
+        ],
+        "expected": {
+          "x": [
+            2,
+            -8,
+            -5,
+            -3
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "s",
+              2
+            ],
+            [
+              "s",
+              2
+            ],
+            [
+              "b",
+              4
+            ]
+          ]
+        ],
+        "expected": {
+          "s": [
+            2,
+            4,
+            2,
+            2
+          ],
+          "b": [
+            1,
+            4,
+            4,
+            4
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "daily-revenue",
+    "fn": "daily_revenue",
+    "title": "Aggregate by Two Keys",
+    "params": "sales",
+    "prompt": "Each sale is [store, day, cents]. Return one [store, day, net_cents] row per distinct store and day, sorted by store then day ascending. Days are ISO dates. Keep groups that net to zero.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "b",
+              "2025-01-01",
+              2
+            ],
+            [
+              "a",
+              "2025-01-01",
+              5
+            ],
+            [
+              "a",
+              "2025-01-01",
+              -5
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            "2025-01-01",
+            0
+          ],
+          [
+            "b",
+            "2025-01-01",
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              "2024-12-31",
+              -1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "x",
+            "2024-12-31",
+            -1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              "2025-01-03",
+              2
+            ],
+            [
+              "x",
+              "2025-01-01",
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "x",
+            "2025-01-01",
+            4
+          ],
+          [
+            "x",
+            "2025-01-03",
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              "2024-06-01",
+              1
+            ],
+            [
+              "a",
+              "2024-06-01",
+              1
+            ],
+            [
+              "a",
+              "2024-06-01",
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            "2024-06-01",
+            3
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rank-feeds",
+    "fn": "rank_feeds",
+    "title": "Rank Feeds by Volume",
+    "params": "volumes",
+    "prompt": "Given a dictionary of feed names to integer volumes, return [feed, volume] pairs by descending volume. Keep tied feeds in their original dictionary order. Feed names contain letters only.",
+    "tests": [
+      {
+        "args": [
+          {
+            "z": 2,
+            "a": 2,
+            "m": 4
+          }
+        ],
+        "expected": [
+          [
+            "m",
+            4
+          ],
+          [
+            "z",
+            2
+          ],
+          [
+            "a",
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          {}
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          {
+            "r": 0
+          }
+        ],
+        "expected": [
+          [
+            "r",
+            0
+          ]
+        ]
+      },
+      {
+        "args": [
+          {
+            "a": 1,
+            "c": 8,
+            "b": 8
+          }
+        ],
+        "expected": [
+          [
+            "c",
+            8
+          ],
+          [
+            "b",
+            8
+          ],
+          [
+            "a",
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          {
+            "x": 1,
+            "y": 0
+          }
+        ],
+        "expected": [
+          [
+            "x",
+            1
+          ],
+          [
+            "y",
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "top-errors",
+    "fn": "top_errors",
+    "title": "Top Error Codes with Ties",
+    "params": "codes, k",
+    "prompt": "Return [code, count] pairs for the k most frequent error codes, including every code tied with the kth code. Sort by descending count then ascending code. Return [] when k is nonpositive. Codes are case-sensitive.",
+    "tests": [
+      {
+        "args": [
+          [
+            "C",
+            "A",
+            "B",
+            "A",
+            "C",
+            "D"
+          ],
+          1
+        ],
+        "expected": [
+          [
+            "A",
+            2
+          ],
+          [
+            "C",
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          [],
+          2
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "z",
+            "a"
+          ],
+          0
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "x",
+            "x",
+            "a",
+            "b",
+            "c"
+          ],
+          2
+        ],
+        "expected": [
+          [
+            "x",
+            2
+          ],
+          [
+            "a",
+            1
+          ],
+          [
+            "b",
+            1
+          ],
+          [
+            "c",
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "b",
+            "A",
+            "a"
+          ],
+          9
+        ],
+        "expected": [
+          [
+            "A",
+            1
+          ],
+          [
+            "a",
+            1
+          ],
+          [
+            "b",
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "z",
+            "z",
+            "z",
+            "a",
+            "a",
+            "c"
+          ],
+          2
+        ],
+        "expected": [
+          [
+            "z",
+            3
+          ],
+          [
+            "a",
+            2
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flatten-pages",
+    "fn": "flatten_pages",
+    "title": "Combine Paged Results",
+    "params": "pages",
+    "prompt": "Each page is a list of integer IDs or None for a failed page. Return a flat list of IDs in page and item order. Omit failed and empty pages. Keep duplicate IDs.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              4,
+              3
+            ],
+            null,
+            [],
+            [
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          4,
+          3,
+          3,
+          1
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            null,
+            null
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              0
+            ],
+            [
+              -1
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          -1
+        ]
+      },
+      {
+        "args": [
+          [
+            [],
+            [
+              2,
+              2
+            ],
+            []
+          ]
+        ],
+        "expected": [
+          2,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "order-lines",
+    "fn": "order_lines",
+    "title": "Expand Order Items",
+    "params": "orders",
+    "prompt": "Each order has an id and may have an items list of objects with sku and qty. Treat missing or null items as empty. Emit [order_id, sku, qty] for each item in encounter order. Do not combine repeated SKUs.",
+    "tests": [
+      {
+        "args": [
+          [
+            {
+              "id": 2,
+              "items": [
+                {
+                  "sku": "z",
+                  "qty": 1
+                },
+                {
+                  "sku": "z",
+                  "qty": 4
+                }
+              ]
+            },
+            {
+              "id": 3
+            }
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            "z",
+            1
+          ],
+          [
+            2,
+            "z",
+            4
+          ]
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "items": null
+            }
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "items": []
+            }
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 3,
+              "items": [
+                {
+                  "sku": "x",
+                  "qty": 0
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "items": [
+                {
+                  "sku": "a",
+                  "qty": 1
+                }
+              ]
+            }
+          ]
+        ],
+        "expected": [
+          [
+            3,
+            "x",
+            0
+          ],
+          [
+            2,
+            "a",
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flatten-object",
+    "fn": "flatten_object",
+    "title": "Flatten Nested Attributes",
+    "params": "record",
+    "prompt": "Return a flat dictionary of dot-separated paths to leaf values. Only dictionaries create new path segments. Lists and None are leaves. Empty dictionaries emit nothing. All keys are nonempty strings without dots. Nesting is at most 20 levels.",
+    "tests": [
+      {
+        "args": [
+          {
+            "id": 2,
+            "ad": {
+              "geo": {
+                "city": "NY"
+              },
+              "tags": [
+                "a"
+              ]
+            }
+          }
+        ],
+        "expected": {
+          "id": 2,
+          "ad.geo.city": "NY",
+          "ad.tags": [
+            "a"
+          ]
+        }
+      },
+      {
+        "args": [
+          {}
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          {
+            "a": {},
+            "b": {
+              "x": null
+            }
+          }
+        ],
+        "expected": {
+          "b.x": null
+        }
+      },
+      {
+        "args": [
+          {
+            "a": {
+              "v": 1
+            },
+            "b": {
+              "v": 0
+            }
+          }
+        ],
+        "expected": {
+          "a.v": 1,
+          "b.v": 0
+        }
+      },
+      {
+        "args": [
+          {
+            "x": [
+              {
+                "k": 1
+              }
+            ],
+            "y": false
+          }
+        ],
+        "expected": {
+          "x": [
+            {
+              "k": 1
+            }
+          ],
+          "y": false
+        }
+      },
+      {
+        "args": [
+          {
+            "a": {
+              "b": {
+                "c": {
+                  "d": -4
+                }
+              }
+            }
+          }
+        ],
+        "expected": {
+          "a.b.c.d": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "clean-dates",
+    "fn": "clean_dates",
+    "title": "Normalize Mixed Date Formats",
+    "params": "values",
+    "prompt": "Each value is a string or None. Trim outer whitespace. Accept only YYYY-MM-DD or MM/DD/YYYY with four year digits and two digits for month and day. Return a list of ISO dates, with None in each invalid position. Inputs use ASCII.",
+    "tests": [
+      {
+        "args": [
+          [
+            "02/29/2024",
+            "2023-02-29",
+            " 2025-01-02 ",
+            null
+          ]
+        ],
+        "expected": [
+          "2024-02-29",
+          null,
+          "2025-01-02",
+          null
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "2/03/2024",
+            "2024-1-02",
+            "20250101"
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "args": [
+          [
+            "01/02/2025",
+            "13/01/2025"
+          ]
+        ],
+        "expected": [
+          "2025-01-02",
+          null
+        ]
+      },
+      {
+        "args": [
+          [
+            "",
+            "bad",
+            "2025-04-31",
+            "2024-01-01T00:00:00"
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "args": [
+          [
+            " 12/31/1999 "
+          ]
+        ],
+        "expected": [
+          "1999-12-31"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "longest-run",
+    "fn": "longest_run",
+    "title": "Longest Consecutive Batch Run",
+    "params": "ids",
+    "prompt": "Given unsorted integer batch IDs, return the length of the longest sequence of consecutive distinct IDs. Duplicates add no length. Return 0 for no IDs.",
+    "tests": [
+      {
+        "args": [
+          [
+            9,
+            6,
+            2,
+            5,
+            6,
+            4,
+            7
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            4,
+            4
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            -2,
+            0,
+            -1,
+            3
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            0,
+            1,
+            5,
+            6,
+            7
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  {
+    "id": "orphan-orders",
+    "fn": "orphan_orders",
+    "title": "Orders without a Customer",
+    "params": "orders, customers",
+    "prompt": "Orders are dictionaries with id and customer_id. Customers have id and may appear more than once. Return order IDs in input order where customer_id is None or has no match. A customer ID of zero is valid.",
+    "tests": [
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "customer_id": 0
+            },
+            {
+              "id": 2,
+              "customer_id": null
+            },
+            {
+              "id": 3,
+              "customer_id": 5
+            }
+          ],
+          [
+            {
+              "id": 0
+            }
+          ]
+        ],
+        "expected": [
+          2,
+          3
+        ]
+      },
+      {
+        "args": [
+          [],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 4,
+              "customer_id": 3
+            }
+          ],
+          []
+        ],
+        "expected": [
+          4
+        ]
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 0,
+              "customer_id": 0
+            }
+          ],
+          [
+            {
+              "id": 0
+            },
+            {
+              "id": 0
+            }
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 2,
+              "customer_id": 1
+            },
+            {
+              "id": 1,
+              "customer_id": 1
+            }
+          ],
+          [
+            {
+              "id": 2
+            }
+          ]
+        ],
+        "expected": [
+          2,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "campaign-matches",
+    "fn": "campaign_matches",
+    "title": "Expand Campaign Matches",
+    "params": "visits, campaigns",
+    "prompt": "Visits are [visit_id, code]. Campaigns are [code, campaign_id]. Return [visit_id, campaign_id] for every matching pair. Keep visit order and then campaign order within each visit. Keep duplicate rows. Unmatched visits produce no output. Codes are strings.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              "a"
+            ],
+            [
+              2,
+              "b"
+            ],
+            [
+              3,
+              "a"
+            ]
+          ],
+          [
+            [
+              "a",
+              7
+            ],
+            [
+              "a",
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "args": [
+          [],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              "x"
+            ]
+          ],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [],
+          [
+            [
+              "x",
+              1
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              ""
+            ],
+            [
+              2,
+              ""
+            ]
+          ],
+          [
+            [
+              "",
+              1
+            ],
+            [
+              "",
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              4,
+              "x"
+            ],
+            [
+              1,
+              "y"
+            ]
+          ],
+          [
+            [
+              "y",
+              2
+            ],
+            [
+              "x",
+              7
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            4,
+            7
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "snapshot-diff",
+    "fn": "snapshot_diff",
+    "title": "Compare Two Snapshots",
+    "params": "old, new",
+    "prompt": "Each dictionary maps a string ID to a value, possibly None. Return a dictionary with three sorted ID lists named added, removed and changed. A changed ID must exist in both snapshots with unequal values. Values are strings, integers or None.",
+    "tests": [
+      {
+        "args": [
+          {
+            "a": null,
+            "b": 4,
+            "c": 1
+          },
+          {
+            "b": null,
+            "c": 1,
+            "d": null
+          }
+        ],
+        "expected": {
+          "added": [
+            "d"
+          ],
+          "removed": [
+            "a"
+          ],
+          "changed": [
+            "b"
+          ]
+        }
+      },
+      {
+        "args": [
+          {},
+          {}
+        ],
+        "expected": {
+          "added": [],
+          "removed": [],
+          "changed": []
+        }
+      },
+      {
+        "args": [
+          {
+            "x": null
+          },
+          {
+            "x": null
+          }
+        ],
+        "expected": {
+          "added": [],
+          "removed": [],
+          "changed": []
+        }
+      },
+      {
+        "args": [
+          {
+            "z": 1,
+            "a": 2
+          },
+          {}
+        ],
+        "expected": {
+          "added": [],
+          "removed": [
+            "a",
+            "z"
+          ],
+          "changed": []
+        }
+      },
+      {
+        "args": [
+          {
+            "z": 0,
+            "a": "1"
+          },
+          {
+            "z": 1,
+            "a": 1
+          }
+        ],
+        "expected": {
+          "added": [],
+          "removed": [],
+          "changed": [
+            "a",
+            "z"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "batch-diff",
+    "fn": "batch_diff",
+    "title": "Reconcile Duplicate Deliveries",
+    "params": "expected, actual",
+    "prompt": "These lists contain string file IDs. Return [id, delta] rows for IDs with a nonzero difference, sorted by ID. Delta is actual occurrences minus expected occurrences. Count every copy.",
+    "tests": [
+      {
+        "args": [
+          [
+            "a",
+            "a",
+            "c"
+          ],
+          [
+            "b",
+            "a",
+            "b"
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            -1
+          ],
+          [
+            "b",
+            2
+          ],
+          [
+            "c",
+            -1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "z"
+          ],
+          []
+        ],
+        "expected": [
+          [
+            "z",
+            -1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [],
+          [
+            "w",
+            "w"
+          ]
+        ],
+        "expected": [
+          [
+            "w",
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "y",
+            "x"
+          ],
+          [
+            "x",
+            "y"
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "a",
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "a",
+            "b"
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            -1
+          ],
+          [
+            "b",
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "validate-rows",
+    "fn": "validate_rows",
+    "title": "Classify Rejected Rows",
+    "params": "rows",
+    "prompt": "Return [1-based row number, reason] for each invalid dictionary in input order. Apply the first failing rule only. A missing, non-string or blank id gives \"id\". An amount that is missing, negative or not an integer gives \"amount\". Booleans are invalid amounts.",
+    "tests": [
+      {
+        "args": [
+          [
+            {},
+            {
+              "id": "a",
+              "amount": 0
+            },
+            {
+              "id": "b",
+              "amount": true
+            }
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            "id"
+          ],
+          [
+            3,
+            "amount"
+          ]
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            {
+              "id": " ",
+              "amount": -3
+            },
+            {
+              "id": 4
+            }
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            "id"
+          ],
+          [
+            2,
+            "id"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            {
+              "id": "ab",
+              "amount": -1
+            },
+            {
+              "id": "a"
+            }
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            "amount"
+          ],
+          [
+            2,
+            "amount"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            {
+              "id": "p",
+              "amount": "5"
+            },
+            {
+              "id": "q",
+              "amount": null
+            }
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            "amount"
+          ],
+          [
+            2,
+            "amount"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            {
+              "id": " 0 ",
+              "amount": 5
+            }
+          ]
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "apply-changes",
+    "fn": "apply_changes",
+    "title": "Apply Inserts and Deletes",
+    "params": "initial, changes",
+    "prompt": "Initial maps record IDs to integer or None values. Each change is [id, operation, value] in processing order. A \"put\" writes the value, including None. A \"delete\" removes the ID if present. Return the final dictionary.",
+    "tests": [
+      {
+        "args": [
+          {
+            "a": 5
+          },
+          [
+            [
+              "a",
+              "delete",
+              null
+            ],
+            [
+              "b",
+              "put",
+              null
+            ]
+          ]
+        ],
+        "expected": {
+          "b": null
+        }
+      },
+      {
+        "args": [
+          {},
+          []
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          {},
+          [
+            [
+              "a",
+              "delete",
+              null
+            ]
+          ]
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          {
+            "x": 4
+          },
+          [
+            [
+              "x",
+              "put",
+              0
+            ],
+            [
+              "x",
+              "put",
+              0
+            ]
+          ]
+        ],
+        "expected": {
+          "x": 0
+        }
+      },
+      {
+        "args": [
+          {
+            "a": 1
+          },
+          [
+            [
+              "a",
+              "delete",
+              null
+            ],
+            [
+              "a",
+              "put",
+              2
+            ]
+          ]
+        ],
+        "expected": {
+          "a": 2
+        }
+      },
+      {
+        "args": [
+          {
+            "a": 0,
+            "b": 3
+          },
+          [
+            [
+              "a",
+              "delete",
+              0
+            ],
+            [
+              "a",
+              "delete",
+              0
+            ]
+          ]
+        ],
+        "expected": {
+          "b": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "first-failure",
+    "fn": "first_failure",
+    "title": "First Failure in a Stream",
+    "params": "events",
+    "prompt": "events is a one-pass iterator of [job, status] pairs. Return [1-based position, job] for the first status equal to \"ERROR\", or None if absent. Stop as soon as the failure appears.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "a",
+              "OK"
+            ],
+            [
+              "b",
+              "ERROR"
+            ],
+            [
+              "c",
+              "ERROR"
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          "b"
+        ],
+        "streamArg": 0,
+        "readLimit": 2
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": null,
+        "streamArg": 0
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              "WARN"
+            ]
+          ]
+        ],
+        "expected": null,
+        "streamArg": 0
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              "ERROR"
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          "a"
+        ],
+        "streamArg": 0,
+        "readLimit": 1
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              "error"
+            ],
+            [
+              "y",
+              "WARN"
+            ],
+            [
+              "z",
+              "ERROR"
+            ],
+            [
+              "w",
+              "OK"
+            ]
+          ]
+        ],
+        "expected": [
+          3,
+          "z"
+        ],
+        "streamArg": 0,
+        "readLimit": 3
+      }
+    ]
+  },
+  {
+    "id": "stream-summary",
+    "fn": "stream_summary",
+    "title": "Summarize Contiguous Runs",
+    "params": "readings",
+    "prompt": "readings is a one-pass iterator of [device, amount]. Return one [device, total] for each contiguous run of the same device. Keep separate runs separate and retain zero totals. Use constant working space apart from the result.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "a",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              5
+            ],
+            [
+              "a",
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            3
+          ],
+          [
+            "b",
+            5
+          ],
+          [
+            "a",
+            4
+          ]
+        ],
+        "streamArg": 0
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [],
+        "streamArg": 0
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "x",
+            0
+          ]
+        ],
+        "streamArg": 0
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              2
+            ],
+            [
+              "a",
+              -2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            0
+          ]
+        ],
+        "streamArg": 0
+      },
+      {
+        "args": [
+          [
+            [
+              "",
+              2
+            ],
+            [
+              "b",
+              0
+            ],
+            [
+              "b",
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "",
+            2
+          ],
+          [
+            "b",
+            1
+          ]
+        ],
+        "streamArg": 0
+      }
+    ]
+  },
+  {
+    "id": "merge-feeds",
+    "fn": "merge_feeds",
+    "title": "Merge Sorted Event Feeds",
+    "params": "left, right",
+    "prompt": "Each list contains [minute, event_id] pairs ordered by minute. Merge into a single list in linear time. At equal minutes include left rows first. Preserve order within each feed and keep all duplicates.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              "a"
+            ],
+            [
+              3,
+              "c"
+            ]
+          ],
+          [
+            [
+              1,
+              "b"
+            ],
+            [
+              2,
+              "z"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            "a"
+          ],
+          [
+            1,
+            "b"
+          ],
+          [
+            2,
+            "z"
+          ],
+          [
+            3,
+            "c"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [],
+          [
+            [
+              3,
+              "a"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            3,
+            "a"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              "x"
+            ]
+          ],
+          []
+        ],
+        "expected": [
+          [
+            0,
+            "x"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              "y"
+            ],
+            [
+              2,
+              "x"
+            ]
+          ],
+          [
+            [
+              2,
+              "a"
+            ],
+            [
+              2,
+              "a"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            "y"
+          ],
+          [
+            2,
+            "x"
+          ],
+          [
+            2,
+            "a"
+          ],
+          [
+            2,
+            "a"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              "r"
+            ]
+          ],
+          [
+            [
+              0,
+              "z"
+            ],
+            [
+              1,
+              "a"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            "z"
+          ],
+          [
+            1,
+            "a"
+          ],
+          [
+            3,
+            "r"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "downtime",
+    "fn": "downtime",
+    "title": "Merge Maintenance Windows",
+    "params": "windows",
+    "prompt": "Each [start, end] is a half-open interval of integer minutes with start < end. Input is unsorted. Return the merged intervals in ascending order, combining both overlaps and touching intervals.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              5,
+              8
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              10,
+              12
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            8
+          ],
+          [
+            10,
+            12
+          ]
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              8
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            9
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              5
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            5
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            4
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "burst-size",
+    "fn": "burst_size",
+    "title": "Peak Events in a Time Window",
+    "params": "minutes, width",
+    "prompt": "Minutes are sorted integers and may repeat. Return the largest number of events inside any interval (t - width, t], excluding the left endpoint. Return 0 for no events or nonpositive width.",
+    "tests": [
+      {
+        "args": [
+          [
+            0,
+            2,
+            2,
+            4,
+            9
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            0,
+            5,
+            10
+          ],
+          5
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            2,
+            4
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            20,
+            20
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            1,
+            9,
+            10,
+            10,
+            10
+          ],
+          2
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  {
+    "id": "word-counts",
+    "fn": "word_counts",
+    "title": "Count Normalized Words",
+    "params": "words",
+    "prompt": "Given a list of words, return a dictionary of frequencies after trimming outer whitespace and converting to lowercase. Skip empty results. Punctuation is significant.",
+    "tests": [
+      {
+        "args": [
+          [
+            "A",
+            " b ",
+            "a",
+            "  "
+          ]
+        ],
+        "expected": {
+          "a": 2,
+          "b": 1
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            "\t",
+            ""
+          ]
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            "x!",
+            "x",
+            "X!"
+          ]
+        ],
+        "expected": {
+          "x!": 2,
+          "x": 1
+        }
+      },
+      {
+        "args": [
+          [
+            " A ",
+            "a",
+            "B",
+            "b"
+          ]
+        ],
+        "expected": {
+          "a": 2,
+          "b": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "field-frequency",
+    "fn": "field_frequency",
+    "title": "Count a Character in a Feed",
+    "params": "lines, target",
+    "prompt": "Return the total number of occurrences of a single target character across all non-missing lines. Entries are strings or None. Match exactly, including case and whitespace.",
+    "tests": [
+      {
+        "args": [
+          [
+            "aA",
+            null,
+            "aba"
+          ],
+          "a"
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [],
+          "."
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            "  ",
+            " a "
+          ],
+          " "
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          [
+            "",
+            "abc"
+          ],
+          "Z"
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            null,
+            null
+          ],
+          "A"
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            "|||",
+            "x|y"
+          ],
+          "|"
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  {
+    "id": "sort-records",
+    "fn": "sort_records",
+    "title": "Sort an Employee Export",
+    "params": "lines",
+    "prompt": "Each line is \"name|age\" with a nonempty name and a nonnegative integer age. Trim both fields. Return [name, age] pairs with integer ages, sorted by name then numeric age ascending. Preserve duplicates and case.",
+    "tests": [
+      {
+        "args": [
+          [
+            "Sam|21",
+            " Ana | 40",
+            "Sam|9"
+          ]
+        ],
+        "expected": [
+          [
+            "Ana",
+            40
+          ],
+          [
+            "Sam",
+            9
+          ],
+          [
+            "Sam",
+            21
+          ]
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "a|002"
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "M|1",
+            "M|1"
+          ]
+        ],
+        "expected": [
+          [
+            "M",
+            1
+          ],
+          [
+            "M",
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "b|1",
+            "A|2",
+            "a|0"
+          ]
+        ],
+        "expected": [
+          [
+            "A",
+            2
+          ],
+          [
+            "a",
+            0
+          ],
+          [
+            "b",
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nth-keys",
+    "fn": "nth_keys",
+    "title": "Feeds at the Nth Throughput Level",
+    "params": "rates, n",
+    "prompt": "Return the alphabetically sorted feed names whose integer rate equals the nth highest distinct rate. Ranks begin at 1. Return [] for an invalid or unavailable rank.",
+    "tests": [
+      {
+        "args": [
+          {
+            "m": 9,
+            "z": 4,
+            "a": 4,
+            "b": 3
+          },
+          2
+        ],
+        "expected": [
+          "a",
+          "z"
+        ]
+      },
+      {
+        "args": [
+          {},
+          1
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          {
+            "a": 1
+          },
+          0
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          {
+            "b": 1,
+            "a": 1
+          },
+          2
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          {
+            "y": 0,
+            "x": 0
+          },
+          1
+        ],
+        "expected": [
+          "x",
+          "y"
+        ]
+      },
+      {
+        "args": [
+          {
+            "z": 3,
+            "x": 1
+          },
+          -1
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "best-customers",
+    "fn": "best_customers",
+    "title": "Customers with the Most Orders",
+    "params": "orders",
+    "prompt": "Each [customer, order_id] pair records a purchase. The same order may be delivered several times. Return the sorted customer names tied for the highest distinct order count. Return [] for no orders.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "b",
+              3
+            ],
+            [
+              "a",
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          "b"
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "z",
+              1
+            ],
+            [
+              "a",
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          "a",
+          "z"
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "b",
+              8
+            ],
+            [
+              "b",
+              8
+            ]
+          ]
+        ],
+        "expected": [
+          "b"
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "z",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "a",
+              4
+            ],
+            [
+              "z",
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          "a",
+          "z"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "csv-regions",
+    "fn": "csv_regions",
+    "title": "Top Three Regions from CSV",
+    "params": "lines",
+    "prompt": "Input starts with the header region,cents followed by valid two-field CSV records. Region names may contain commas. Amounts are signed integers. Return up to three [region, net_cents] pairs by descending total, then ascending region. Include negative totals when eligible.",
+    "tests": [
+      {
+        "args": [
+          [
+            "region,cents",
+            "A,10",
+            "B,7",
+            "A,-5",
+            "\"C,D\",6",
+            "E,3"
+          ]
+        ],
+        "expected": [
+          [
+            "B",
+            7
+          ],
+          [
+            "C,D",
+            6
+          ],
+          [
+            "A",
+            5
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "region,cents"
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            "region,cents",
+            "R,-4"
+          ]
+        ],
+        "expected": [
+          [
+            "R",
+            -4
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "region,cents",
+            "b,2",
+            "c,2",
+            "d,2",
+            "a,2"
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            2
+          ],
+          [
+            "b",
+            2
+          ],
+          [
+            "c",
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "region,cents",
+            "x,8",
+            "y,10",
+            "x,2"
+          ]
+        ],
+        "expected": [
+          [
+            "x",
+            10
+          ],
+          [
+            "y",
+            10
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pivot-metrics",
+    "fn": "pivot_metrics",
+    "title": "Pivot Daily Metrics",
+    "params": "rows",
+    "prompt": "Rows have [day, metric, value], with metric equal to \"reads\" or \"writes\". Return [day, reads, writes] for each observed ISO day ascending. Sum repeated metrics. Use None for an absent metric and retain measured zeros.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "2025-01-02",
+              "writes",
+              1
+            ],
+            [
+              "2025-01-01",
+              "reads",
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "2025-01-01",
+            0,
+            null
+          ],
+          [
+            "2025-01-02",
+            null,
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "2025-02-03",
+              "reads",
+              2
+            ],
+            [
+              "2025-02-03",
+              "reads",
+              2
+            ],
+            [
+              "2025-02-03",
+              "reads",
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "2025-02-03",
+            6,
+            null
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "2024-01-01",
+              "writes",
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "2024-01-01",
+            null,
+            0
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "2025-01-01",
+              "writes",
+              2
+            ],
+            [
+              "2025-01-01",
+              "reads",
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "2025-01-01",
+            4,
+            2
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aligned-row",
+    "fn": "aligned_row",
+    "title": "Build a Record from Headers",
+    "params": "headers, values",
+    "prompt": "Return a dictionary matching column names to values by position. Normalize names by trimming whitespace and lowercasing. Return None for a blank or repeated normalized name, or unequal lengths. Values may be None.",
+    "tests": [
+      {
+        "args": [
+          [
+            " ID ",
+            "Cost"
+          ],
+          [
+            4,
+            null
+          ]
+        ],
+        "expected": {
+          "id": 4,
+          "cost": null
+        }
+      },
+      {
+        "args": [
+          [],
+          []
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            "ID",
+            " id"
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          [
+            "  "
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          [
+            "x"
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          [
+            "x",
+            "y"
+          ],
+          [
+            1
+          ]
+        ],
+        "expected": null
+      }
+    ]
+  },
+  {
+    "id": "inverted-index",
+    "fn": "inverted_index",
+    "title": "Find Files by Tag",
+    "params": "files",
+    "prompt": "Each row contains [filename, tags] where tags is a list of strings. Return a dictionary mapping each tag to a sorted list of distinct filenames. Repeated file rows contribute additional tags. Preserve case.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "z",
+              [
+                "db",
+                "db"
+              ]
+            ],
+            [
+              "a",
+              [
+                "db",
+                "etl"
+              ]
+            ],
+            [
+              "z",
+              [
+                "etl"
+              ]
+            ]
+          ]
+        ],
+        "expected": {
+          "db": [
+            "a",
+            "z"
+          ],
+          "etl": [
+            "a",
+            "z"
+          ]
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              []
+            ]
+          ]
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              [
+                "a",
+                "A"
+              ]
+            ]
+          ]
+        ],
+        "expected": {
+          "a": [
+            "x"
+          ],
+          "A": [
+            "x"
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              [
+                "t"
+              ]
+            ],
+            [
+              "x",
+              [
+                "t"
+              ]
+            ],
+            [
+              "x",
+              [
+                "t"
+              ]
+            ]
+          ]
+        ],
+        "expected": {
+          "t": [
+            "x"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "page-totals",
+    "fn": "page_totals",
+    "title": "Aggregate Nested API Pages",
+    "params": "pages",
+    "prompt": "Each string is a JSON document or malformed input. A valid page is an object with a list at data.rows. Each usable row is a two-item list [team, amount] with a nonempty string team and an integer amount, excluding booleans. Sum amounts per team, skipping bad pages and bad rows.",
+    "tests": [
+      {
+        "args": [
+          [
+            "{\"data\":{\"rows\":[[\"x\",5],[\"x\",-1]]}}",
+            "bad",
+            "{\"data\":{\"rows\":[[\"y\",0]]}}"
+          ]
+        ],
+        "expected": {
+          "x": 4,
+          "y": 0
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            "null",
+            "[]",
+            "{\"data\":null}",
+            "{\"data\":{\"rows\":42}}"
+          ]
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            "{\"data\":{\"rows\":[null,[2,3],[\"x\",false],[\"\",1],[\"z\",3]]}}"
+          ]
+        ],
+        "expected": {
+          "z": 3
+        }
+      },
+      {
+        "args": [
+          [
+            "{\"data\":{\"rows\":[[\"x\",3]]}}",
+            "{\"data\":{\"rows\":[[\"x\",3]]}}"
+          ]
+        ],
+        "expected": {
+          "x": 6
+        }
+      },
+      {
+        "args": [
+          [
+            "{\"data\":{\"rows\":[[\"x\"],[\"a\",\"3\"],[\"z\",1,2]]}}"
+          ]
+        ],
+        "expected": {}
+      }
+    ]
+  },
+  {
+    "id": "reject-counts",
+    "fn": "reject_counts",
+    "title": "Audit Delimited Rows",
+    "params": "lines",
+    "prompt": "Every input uses a literal pipe separator without quotes. Expect exactly two trimmed fields, a nonempty ID and a nonnegative ASCII integer. Count each row once under its first applicable outcome. Always return [wrong field count, blank ID, invalid number, accepted].",
+    "tests": [
+      {
+        "args": [
+          [
+            "a|1",
+            " |bad",
+            "x|1|2",
+            "b|-4"
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "args": [
+          [
+            "",
+            "x",
+            "|"
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "args": [
+          [
+            " a | 00 ",
+            "b|０",
+            "c|+1"
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          2,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            "x|",
+            "a|  ",
+            "b|0",
+            "a|4"
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          2,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unpaid-totals",
+    "fn": "unpaid_totals",
+    "title": "Outstanding Balance per Customer",
+    "params": "orders, payments",
+    "prompt": "Orders are [order_id, customer, billed_cents] with unique IDs. Payments are [order_id, paid_cents]. Multiple partial payments are possible. Sum unpaid balances per customer, flooring each order at zero before summing. Include paid-up customers and ignore unknown payments.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              "a",
+              8
+            ],
+            [
+              2,
+              "a",
+              4
+            ],
+            [
+              3,
+              "b",
+              2
+            ]
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        ],
+        "expected": {
+          "a": 5,
+          "b": 0
+        }
+      },
+      {
+        "args": [
+          [],
+          [
+            [
+              1,
+              9
+            ]
+          ]
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "c",
+              4
+            ]
+          ],
+          []
+        ],
+        "expected": {
+          "c": 4
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "c",
+              3
+            ],
+            [
+              2,
+              "c",
+              2
+            ]
+          ],
+          [
+            [
+              1,
+              9
+            ]
+          ]
+        ],
+        "expected": {
+          "c": 2
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              4,
+              "x",
+              0
+            ]
+          ],
+          [
+            [
+              5,
+              3
+            ]
+          ]
+        ],
+        "expected": {
+          "x": 0
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "b",
+              9
+            ]
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        ],
+        "expected": {
+          "b": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "measure-deltas",
+    "fn": "measure_deltas",
+    "title": "Reconcile Amounts by ID",
+    "params": "source, target",
+    "prompt": "Each side contains [id, cents] rows, possibly repeated. Return [id, source_total, target_total] for missing IDs or unequal totals in ascending ID order. Show None on an absent side. A present total of zero counts as present.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "z",
+              3
+            ],
+            [
+              "a",
+              0
+            ],
+            [
+              "z",
+              2
+            ]
+          ],
+          [
+            [
+              "z",
+              5
+            ],
+            [
+              "b",
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            0,
+            null
+          ],
+          [
+            "b",
+            null,
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "b",
+              3
+            ]
+          ],
+          [
+            [
+              "b",
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "b",
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              1
+            ],
+            [
+              "x",
+              -1
+            ]
+          ],
+          []
+        ],
+        "expected": [
+          [
+            "x",
+            0,
+            null
+          ]
+        ]
+      },
+      {
+        "args": [
+          [],
+          [
+            [
+              "z",
+              0
+            ],
+            [
+              "a",
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            null,
+            2
+          ],
+          [
+            "z",
+            null,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "versioned-state",
+    "fn": "versioned_state",
+    "title": "Ignore Late Updates after Deletes",
+    "params": "events",
+    "prompt": "Each [id, version, value] has an integer version. None marks deletion. Return the surviving ID-to-value dictionary after applying the highest version per ID. The last input wins a version tie. Events can arrive in any order.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "a",
+              5,
+              null
+            ],
+            [
+              "a",
+              2,
+              4
+            ],
+            [
+              "b",
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": {
+          "b": 0
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              2,
+              null
+            ],
+            [
+              "a",
+              3,
+              8
+            ]
+          ]
+        ],
+        "expected": {
+          "a": 8
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              1,
+              4
+            ],
+            [
+              "x",
+              1,
+              null
+            ]
+          ]
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            [
+              "z",
+              0,
+              null
+            ],
+            [
+              "z",
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": {
+          "z": 0
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "b",
+              4,
+              2
+            ],
+            [
+              "a",
+              1,
+              1
+            ],
+            [
+              "b",
+              3,
+              null
+            ]
+          ]
+        ],
+        "expected": {
+          "a": 1,
+          "b": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "dedup-sum",
+    "fn": "dedup_sum",
+    "title": "Replay-Safe Daily Totals",
+    "params": "events",
+    "prompt": "Rows are [event_id, day, amount]. Treat later occurrences of the same ID as retries and keep only its first row, even when later values differ. Return [day, total] pairs for the remaining ISO days in ascending order.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              "2025-01-02",
+              4
+            ],
+            [
+              1,
+              "2025-01-01",
+              8
+            ],
+            [
+              2,
+              "2025-01-02",
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "2025-01-02",
+            6
+          ]
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              "2025-06-02",
+              0
+            ],
+            [
+              0,
+              "2025-06-02",
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "2025-06-02",
+            0
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "2025-06-12",
+              1
+            ],
+            [
+              2,
+              "2025-06-10",
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "2025-06-10",
+            2
+          ],
+          [
+            "2025-06-12",
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "2025-01-01",
+              3
+            ],
+            [
+              2,
+              "2025-01-01",
+              -3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "2025-01-01",
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "daily-streak",
+    "fn": "daily_streak",
+    "title": "Longest Active Streak per User",
+    "params": "activity",
+    "prompt": "Return the longest streak of consecutive calendar days per user as a dictionary. Each row is [user, ISO date]. Ignore duplicate same-day events and accept unsorted input.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "a",
+              "2024-03-01"
+            ],
+            [
+              "b",
+              "2024-02-27"
+            ],
+            [
+              "a",
+              "2024-02-29"
+            ],
+            [
+              "a",
+              "2024-02-28"
+            ]
+          ]
+        ],
+        "expected": {
+          "a": 3,
+          "b": 1
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              "2025-01-01"
+            ],
+            [
+              "x",
+              "2025-01-01"
+            ],
+            [
+              "x",
+              "2025-01-01"
+            ]
+          ]
+        ],
+        "expected": {
+          "x": 1
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              "2024-12-31"
+            ],
+            [
+              "x",
+              "2025-01-01"
+            ]
+          ]
+        ],
+        "expected": {
+          "x": 2
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "z",
+              "2025-01-02"
+            ],
+            [
+              "z",
+              "2025-01-04"
+            ],
+            [
+              "z",
+              "2025-01-05"
+            ]
+          ]
+        ],
+        "expected": {
+          "z": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "busy-minutes",
+    "fn": "busy_minutes",
+    "title": "Total Busy Time per Worker",
+    "params": "jobs",
+    "prompt": "Rows are [worker, start, end], with integer minutes and start < end. Return a dictionary of minutes spent busy per worker. Count overlapping time once, even for duplicate rows. The input is unsorted.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "a",
+              3,
+              7
+            ],
+            [
+              "b",
+              1,
+              4
+            ],
+            [
+              "a",
+              1,
+              5
+            ]
+          ]
+        ],
+        "expected": {
+          "a": 6,
+          "b": 3
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              0,
+              4
+            ],
+            [
+              "x",
+              2,
+              3
+            ],
+            [
+              "x",
+              3,
+              5
+            ]
+          ]
+        ],
+        "expected": {
+          "x": 5
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "z",
+              1,
+              3
+            ],
+            [
+              "z",
+              1,
+              3
+            ],
+            [
+              "z",
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": {
+          "z": 2
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              0,
+              2
+            ],
+            [
+              "a",
+              2,
+              5
+            ],
+            [
+              "a",
+              8,
+              9
+            ]
+          ]
+        ],
+        "expected": {
+          "a": 6
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              1,
+              4
+            ],
+            [
+              "y",
+              1,
+              4
+            ]
+          ]
+        ],
+        "expected": {
+          "x": 3,
+          "y": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "asof-prices",
+    "fn": "asof_prices",
+    "title": "Attach the Last Known Price",
+    "params": "trades, prices",
+    "prompt": "Trades are [minute, quantity] and prices are [minute, unit_cents]. Both are sorted by minute ascending. For each trade return quantity times the latest price at or before that minute, or None without an earlier or equal quote. The final quote at a tied minute wins. Aim for linear time.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          null,
+          20,
+          10
+        ]
+      },
+      {
+        "args": [
+          [],
+          [
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              4
+            ]
+          ],
+          []
+        ],
+        "expected": [
+          null
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          [
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          12
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              3
+            ],
+            [
+              7,
+              8
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              6,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          16
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stream-top",
+    "fn": "stream_top",
+    "title": "Most Common Error Across Chunks",
+    "params": "chunks",
+    "prompt": "chunks is a one-pass iterator of lists of case-sensitive error codes. Return the most frequent code across all chunks. Break ties by first appearance in the full stream. Return None if there are no codes. Keep memory proportional to distinct codes.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "z",
+              "a"
+            ],
+            [],
+            [
+              "a",
+              "z"
+            ]
+          ]
+        ],
+        "expected": "z",
+        "streamArg": 0
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": null,
+        "streamArg": 0
+      },
+      {
+        "args": [
+          [
+            [],
+            []
+          ]
+        ],
+        "expected": null,
+        "streamArg": 0
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              "b",
+              "b"
+            ],
+            [
+              "a",
+              "a"
+            ]
+          ]
+        ],
+        "expected": "a",
+        "streamArg": 0
+      },
+      {
+        "args": [
+          [
+            [
+              "b"
+            ],
+            [
+              "a",
+              "a"
+            ],
+            [
+              "b"
+            ]
+          ]
+        ],
+        "expected": "b",
+        "streamArg": 0
+      },
+      {
+        "args": [
+          [
+            [
+              "A",
+              "a",
+              "a"
+            ]
+          ]
+        ],
+        "expected": "a",
+        "streamArg": 0
+      }
+    ]
+  },
+  {
+    "id": "active-users",
+    "fn": "active_users",
+    "title": "Rolling Distinct Users",
+    "params": "events, width",
+    "prompt": "Events are [minute, user] in nondecreasing minute order. After each event at time t, return the number of distinct users seen so far in (t - width, t]. Emit one number per input row, including tied timestamps. Width is a positive integer.",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0,
+              "a"
+            ],
+            [
+              1,
+              "a"
+            ],
+            [
+              2,
+              "b"
+            ],
+            [
+              3,
+              "b"
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "args": [
+          [],
+          3
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              "x"
+            ],
+            [
+              0,
+              "y"
+            ],
+            [
+              0,
+              "x"
+            ]
+          ],
+          1
+        ],
+        "expected": [
+          1,
+          2,
+          2
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "x"
+            ],
+            [
+              4,
+              "y"
+            ]
+          ],
+          3
+        ],
+        "expected": [
+          1,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              "a"
+            ],
+            [
+              2,
+              "a"
+            ],
+            [
+              3,
+              "b"
+            ],
+            [
+              4,
+              "c"
+            ]
+          ],
+          3
+        ],
+        "expected": [
+          1,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "a"
+            ],
+            [
+              2,
+              "b"
+            ],
+            [
+              8,
+              "c"
+            ]
+          ],
+          4
+        ],
+        "expected": [
+          1,
+          2,
+          1
+        ]
+      }
+    ]
   }
 ]
