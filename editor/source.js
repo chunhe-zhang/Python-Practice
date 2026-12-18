@@ -13,15 +13,19 @@ import { defaultKeymap, history, historyKeymap, indentWithTab, insertNewlineAndI
 import { searchKeymap, highlightSelectionMatches } from '@codemirror/search';
 
 const pythonColors = HighlightStyle.define([
-  { tag: tags.keyword, color: '#c3a6ff', fontWeight: '600' },
-  { tag: tags.operator, color: '#78dce8' },
-  { tag: tags.typeName, color: '#70e3e7' },
-  { tag: tags.special(tags.name), color: '#80cbff' },
-  { tag: tags.standard(tags.name), color: '#80cbff' },
-  { tag: tags.string, color: '#a6e39b' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#ffbf80' },
-  { tag: tags.comment, color: '#849b9e', fontStyle: 'italic' },
-  { tag: tags.punctuation, color: '#a2bdc8' }
+  { tag: tags.name, class: 'syntax-name' },
+  { tag: [tags.keyword, tags.definitionKeyword], class: 'syntax-key' },
+  { tag: [tags.controlKeyword, tags.moduleKeyword], class: 'syntax-control' },
+  { tag: tags.operator, class: 'syntax-operator' },
+  { tag: [tags.typeName, tags.className], class: 'syntax-type' },
+  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName), tags.standard(tags.name)], class: 'syntax-call' },
+  { tag: tags.string, class: 'syntax-string' },
+  { tag: tags.number, class: 'syntax-number' },
+  { tag: [tags.bool, tags.null], class: 'syntax-value' },
+  { tag: tags.comment, class: 'syntax-comment' },
+  { tag: tags.paren, class: 'syntax-paren' },
+  { tag: tags.squareBracket, class: 'syntax-square' },
+  { tag: tags.brace, class: 'syntax-brace' }
 ]);
 
 export function mount(field, position, run) {

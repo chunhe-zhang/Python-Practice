@@ -288,7 +288,7 @@ function setupEditor() {
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !event.defaultPrevented && panel.classList.contains('expanded')) toggle();
   });
-  import('./editor/python-editor.js?v=1').then(({mount}) => {
+  import('./editor/python-editor.js?v=2').then(({mount}) => {
     view = mount(editor, document.querySelector('#cursor-position'), () => runButton.click());
     document.querySelector('#editor-meta').hidden = false;
   }).catch(() => { /* The native editor remains fully usable. */ });
