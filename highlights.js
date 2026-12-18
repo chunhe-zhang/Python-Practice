@@ -37,6 +37,7 @@ function pythonTokens() {
     if (types.has(token)) return 'type';
     if (calls.has(token) && (!match || match.input[match.index + word.length] === '(')) return 'call';
     if (keywords.has(token)) return 'key';
+    if (match && /^=(?!=)/.test(match.input.slice(match.index + word.length))) return 'argument';
     if (match) return match.input[match.index + word.length] === '(' ? 'call' : 'name';
   }
   return { tokens, classify };
@@ -66,7 +67,7 @@ export function highlightValue(cell) {
   const value = cell.textContent.trim();
   if (/^(?:null|none|true|false)$/i.test(value)) cell.dataset.kind = 'value';
   else if (/^[+-]?\d+(?:\.\d+)?%?$/.test(value)) cell.dataset.kind = 'number';
-  else if (/^\d{4}-\d\d-\d\d(?:[T ].*)?$/.test(value)) cell.dataset.kind = 'date';
+  else if (/^(?:\d{4}-\d\d-\d\d(?:[T ].*)?|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4})$/.test(value)) cell.dataset.kind = 'date';
   else if (/^(?:[A-Z][a-z]{2} \d{1,2}, )?\d\d?:\d\d(?:[:. +Z-].*)?$/.test(value)) cell.dataset.kind = 'time';
   else if (/^(?:INTEGER|INT|TEXT|BIGINT|NUMERIC|DATE|TIMESTAMP|BOOLEAN|VARCHAR|DECIMAL)(?:\([\d, ]+\))?$/.test(value)) cell.dataset.kind = 'type';
 }

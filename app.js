@@ -1,4 +1,4 @@
-import { highlightPython } from './highlights.js?v=1';
+import { highlightPython } from './highlights.js?v=2';
 import { loadBank, loadMock, saveMock, selection, exerciseUrl } from './bank.js?v=3';
 import { topics } from './lessons.js?v=3';
 import { isSolved, rememberSolved } from './progress.js';
