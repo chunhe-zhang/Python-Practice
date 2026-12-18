@@ -1,3 +1,4 @@
+import { highlightPython } from './highlights.js?v=1';
 import { loadBank, loadMock, saveMock, selection, exerciseUrl } from './bank.js?v=3';
 import { topics } from './lessons.js?v=3';
 import { isSolved, rememberSolved } from './progress.js';
@@ -85,7 +86,9 @@ function setStatus(message, state = '') {
 }
 
 function showDetail(label, value) {
-  detail.append(makeElement('p', label, 'result-label'), makeElement('pre', value));
+  const output = makeElement('pre', value);
+  if (label !== 'Python error') highlightPython(output);
+  detail.append(makeElement('p', label, 'result-label'), output);
 }
 
 function runPython(payload) {
@@ -186,6 +189,8 @@ function showExercise(exercise, topic) {
   document.querySelector('#example').textContent =
     callText(exercise, example);
   document.querySelector('#expected').textContent = pythonLiteral(example.expected);
+  highlightPython(document.querySelector('#example'));
+  highlightPython(document.querySelector('#expected'));
 
   const progress = getProgress(exercise.id);
   editor.value = progress?.code ?? ('def ' + exercise.fn + '(' + exercise.params + '):\n    pass\n');

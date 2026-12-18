@@ -1,3 +1,4 @@
+import { highlightLesson, syntaxText } from './highlights.js?v=1';
 import { isSolved, lessonDone, setLessonDone } from './progress.js';
 import { chapters, topics } from './lessons.js?v=3';
 import { formatLabels, exerciseUrl, loadBank, selection, matches, sources, draw, loadMock, saveMock } from './bank.js?v=3';
@@ -192,7 +193,9 @@ function renderLearn(bank) {
   examples.append(node('h2', 'Worked example'));
   for (const example of topic.examples) {
     const section = node('section', '', 'worked-example');
-    section.append(node('p', example.question, 'example-question'));
+    const heading = node('div', '', 'example-heading');
+    heading.append(node('p', example.question, 'example-question'));
+    section.append(heading);
     appendLessonBlocks(section, example.blocks);
     examples.append(section);
   }
@@ -255,52 +258,6 @@ function readingSize() {
 
 
 // Mark only text nodes. Preserve the exact source when a learner copies a snippet.
-function syntaxText(el, pattern, classify) {
-  const text = el.textContent;
-  const out = document.createDocumentFragment();
-  let cursor = 0;
-  for (const m of text.matchAll(pattern)) {
-    const kind = classify(m[0], m);
-    if (!kind) continue;
-    out.append(text.slice(cursor, m.index), node('span', m[0], 'syntax-' + kind));
-    cursor = m.index + m[0].length;
-  }
-  if (cursor) {
-    out.append(text.slice(cursor));
-    el.replaceChildren(out);
-  }
-}
-
-function highlightLesson(article) {
-  const tokens = /#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b|[()[\]{}=<>+*/%!:|&^-]/g;
-  const keywords = new Set('and as break class continue def elif else except finally for from if import in is lambda not or pass raise return try while with yield'.split(' '));
-  const calls = new Set('print sum len set list dict int type str float bool min max iter next all any isinstance enumerate zip range sorted open Counter defaultdict deque nlargest strip lstrip rstrip split join get items values keys copy append extend upper lower add pop popleft partition sort loads reader strptime strftime fromisoformat isoformat timedelta weekday monthrange most_common match fullmatch sub'.split(' '));
-  const controls = new Set('break continue elif else except finally for from if import lambda pass raise return try while with yield'.split(' '));
-  const types = new Set('Counter defaultdict deque ValueError TypeError KeyError JSONDecodeError datetime date timedelta'.split(' '));
-  function classify(word, match) {
-    if (word.startsWith('#')) return 'comment';
-    if (/^['"]/.test(word)) return 'string';
-    if (/^\d/.test(word)) return 'number';
-    if (word === '(' || word === ')') return 'paren';
-    if (word === '[' || word === ']') return 'square';
-    if (word === '{' || word === '}') return 'brace';
-    if (/^[^\w]/.test(word)) return 'operator';
-    const token = word;
-    if (['True', 'False', 'None'].includes(token)) return 'value';
-    if (controls.has(token)) return 'control';
-    if (types.has(token)) return 'type';
-    if (calls.has(token)) return 'call';
-    if (keywords.has(token)) return 'key';
-    if (match) return match.input[match.index + word.length] === '(' ? 'call' : 'name';
-  }
-  for (const el of article.querySelectorAll('pre code, .reference td:first-child')) {
-    syntaxText(el, tokens, classify);
-  }
-  for (const el of article.querySelectorAll('p, .reference td:last-child')) {
-    syntaxText(el, /\b(?:None|True|False|Counter|defaultdict|ValueError|TypeError|KeyError|JSONDecodeError|enumerate|isinstance|zip|deque|nlargest|[a-z_]+(?=\())\b/g, word => classify(word) || 'call');
-  }
-}
-
 function appendLessonBlocks(section, blocks) {
   for (const block of blocks) {
     if (typeof block === 'string') {
