@@ -12,7 +12,8 @@
   <link rel="modulepreload" href="./editor/python-editor.js?v=2">
   <link rel="stylesheet" href="./progress.css?v=1">
   <script type="module" src="./app.js?v=27"></script>
-  <link rel="stylesheet" href="./interface.css?v=10">
+  <link rel="stylesheet" href="./interface.css?v=11">
+  <script type="module" src="./splitter.js?v=1"></script>
 </head>
 <body>
   <header>
@@ -35,8 +36,8 @@
         <pre id="expected"></pre>
         <a class="home-link" id="next-exercise" hidden>Next exercise →</a>
       </section>
-      <section class="panel" aria-labelledby="editor-title">
-        <div class="editor">
+      <section class="panel split-panel" aria-labelledby="editor-title">
+        <div class="editor" id="query-form">
           <div class="panel-head">
             <h2 id="editor-title">Python editor</h2>
             <div class="editor-tools">
@@ -61,7 +62,10 @@
             <span id="save-status" class="muted"></span>
           </div>
         </div>
-        <div class="output">
+        <div class="split-handle" role="separator" tabindex="0" aria-orientation="horizontal"
+             aria-label="Editor height" aria-controls="query-form" aria-valuenow="65"
+             title="Drag or use ↑ / ↓ to resize · Double-click or press Enter to reset"></div>
+        <div class="output" tabindex="0" role="region" aria-label="Results">
           <h2>Results</h2>
           <p id="status" class="muted" role="status">Run checks the example. Submit checks all test cases.</p>
           <div id="result"></div>
