@@ -471,54 +471,54 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .study-progress:not(.finished) progress::-webkit-progress-value {background:var(--cyan)}
 .study-progress:not(.finished) progress::-moz-progress-bar {background:var(--cyan)}
 .study-progress.finished strong {color:var(--green)}
-/* Learn tracks the three priorities separately. Only Essential sets the percentage. */
-.learning .path-status,.learning .chapter-meter {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1.45rem;
-  width:min(100%,21rem);
-}
+/* Course and chapter meters use the same completion rule. */
+.learning .path-status, .learning .chapter-meter {width:min(100%,21rem)}
 .learning .chapter-meter {margin:1.25rem 0 1.5rem}
-.learning .chapter-progress {container-type:inline-size;flex-wrap:wrap;gap:.9rem 1.25rem;align-items:end}
-.learning .chapter-progress .tier-meter:only-child {flex:1 1 100%}
-.learning .tier-meter {
-  display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:.43rem .48rem;
-  flex:1;min-width:0;line-height:1.35;font-size:.875rem;
-  font-variant-numeric:tabular-nums;white-space:nowrap;--tier:var(--cyan);
-}
-.learning .tier-meter[data-tier="Standard"] {--tier:#a8ccff}
-.learning .tier-meter[data-tier="Optional"] {--tier:#d1c1fb}
-.learning .tier-label {color:var(--tier);font-weight:590}
-.learning .tier-count {color:var(--text);text-align:right}
-.learning .tier-meter strong {color:var(--cyan);font-size:1.02rem}
-.learning .tier-meter.finished :is(.tier-count,strong) {color:var(--green)}
-.learning :is(.path-status,.chapter-meter) [data-tier="Essential"] {
-  grid-column:1/-1;grid-template-columns:auto 1fr auto;font-size:1rem;gap:.43rem .75rem;
-}
-.learning :is(.path-status,.chapter-meter) [data-tier="Essential"] .tier-count {text-align:left}
-.learning .tier-meter progress {
-  grid-column:1/-1;width:100%;height:5px;background:#4b607b;--fill:var(--tier);
-}
-.learning .tier-meter.finished progress {--fill:var(--green)}
-.learning .tier-meter progress::-webkit-progress-value {background:var(--fill)}
-.learning .tier-meter progress::-moz-progress-bar {background:var(--fill)}
-.learning [data-tier="Essential"] progress {height:7px}
-.learning [data-tier="Standard"] progress {mask-image:repeating-linear-gradient(90deg,#000 0 11px,transparent 11px 15px)}
-.learning [data-tier="Optional"] progress {mask:radial-gradient(circle at center,#000 2px,transparent 2.6px) left center / 8px 5px repeat-x}
-@container (max-width:26rem) {
-  .learning .chapter-progress:has([data-tier="Optional"]) .tier-meter {flex:1 1 40%}
-  .learning .chapter-progress:has([data-tier="Optional"]) [data-tier="Essential"] {flex-basis:100%}
-}
-@container (max-width:17rem) {
-  .learning .chapter-progress:has(progress) .tier-meter {flex-basis:100%}
-}
-@media (max-width:23rem) {
-  .learning .path-status,.learning .chapter-meter {column-gap:1rem}
-  .learning .tier-meter {font-size:.805rem;column-gap:.25rem}
-}
+.learning .chapter-progress.study-progress {display:grid;width:100%;margin-top:auto;gap:.5rem 1rem}
+.learning .study-progress span {color:var(--text)}
+.learning .study-progress.finished progress::-webkit-progress-value {background:var(--green)}
+.learning .study-progress.finished progress::-moz-progress-bar {background:var(--green)}
 
 /* Move space between editor and results without moving the surrounding page. */
+#exercise {--workspace-height:clamp(32rem,100dvh - 9rem,70rem)}
+.width-handle {display:none}
+/* Replace the gap with a draggable track only in side-by-side layouts. */
+@media (width > 50rem) {
+  #exercise {
+    column-gap:0;
+    grid-template-columns:var(--prompt-width,minmax(0,1fr)) clamp(1.6rem,3.3vw,3.25rem) minmax(0,1.15fr);
+  }
+  #exercise .width-handle {display:grid}
+}
+.width-handle {
+  place-items:center;position:sticky;top:1rem;height:var(--workspace-height);
+  cursor:col-resize;touch-action:none;user-select:none;color:var(--frame);border-radius:.5rem;
+}
+.width-handle::before {
+  content:"";position:absolute;width:1px;inset-block:3%;background:currentColor;opacity:.4;
+}
+.width-handle::after {
+  content:"";width:.32rem;height:3rem;background:currentColor;border-radius:1rem;
+}
+#exercise:has(.expanded) .width-handle {visibility:hidden}
+.code-grip {
+  /* Keep the horizontal code scrollbar draggable above the grip. */
+  position:absolute;left:50%;top:calc(100% - .15rem);transform:translateX(-50%);z-index:2;
+  display:grid;justify-items:center;width:5rem;height:1rem;touch-action:none;
+  user-select:none;cursor:row-resize;color:var(--frame);
+}
+.code-grip::after {
+  content:"";width:2.5rem;height:.26rem;border-radius:1rem;
+  background:currentColor;box-shadow:0 0 0 2px var(--panel);
+}
 .grid .panel.split-panel {
-  display:flex;flex-direction:column;height:clamp(32rem,100dvh - 9rem,70rem);
+  --workspace-extension:0px;
+  display:flex;flex-direction:column;height:calc(var(--workspace-height) + var(--workspace-extension));
   min-width:0;overflow:hidden;max-height:none;
+}
+.grid .panel.split-panel:not(.expanded) {
+  --sticky-limit:calc(100dvh - var(--workspace-height) - var(--workspace-extension) - 1rem);
+  top:min(1rem,max(var(--sticky-limit),var(--drag-top,var(--sticky-limit))));
 }
 .grid .panel.split-panel.expanded {height:100dvh;min-height:0;overflow:auto;border-radius:0;border:0}
 .split-panel .editor {
@@ -531,7 +531,18 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   position:absolute;inset:0;height:100% !important;min-height:0;resize:none;
 }
 .split-panel .output {
-  min-height:104px;flex:1;overflow:auto;max-height:none;border-top:0;padding-top:.65rem;
+  min-height:104px;flex:1;overflow:auto;max-height:none;border-top:0;padding-block:.65rem .25rem;
+  border-radius:0;
+}
+.split-panel.expanded .output {
+  flex-basis:var(--results-height);flex-shrink:0;
+}
+.results-grip {
+  flex:0 0 1.25rem;background:#0a131f;color:var(--muted);cursor:row-resize;
+  display:grid;place-items:center;user-select:none;touch-action:none;
+}
+.results-grip::after {
+  content:"";width:3rem;height:.3rem;border-radius:1rem;background:currentColor;
 }
 .split-handle {
   display:grid;place-items:center;position:relative;flex:0 0 1.5rem;
@@ -542,9 +553,9 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   content:"";width:3rem;height:.3rem;background:currentColor;
   border-radius:1rem;box-shadow:0 0 0 4px var(--panel);
 }
-.split-handle:is(:hover,:focus-visible,.dragging) {color:var(--cyan)}
-.split-handle:focus-visible {outline:2px solid var(--cyan);outline-offset:-2px}
-@media (pointer:coarse) {.split-handle {flex-basis:2rem}}
+:is(.width-handle,.code-grip,.split-handle,.results-grip):is(:hover,:focus-visible,.dragging) {color:var(--cyan)}
+:is(.width-handle,.split-handle,.results-grip):focus-visible {outline:2px solid var(--cyan);outline-offset:-2px}
+@media (pointer:coarse) {.split-handle,.results-grip {flex-basis:2rem}}
 
 /* No movement for users who prefer reduced motion. */
 @media (prefers-reduced-motion:no-preference) {
@@ -560,3 +571,114 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   .split-handle:is(:hover,.dragging,:focus-visible)::after {transform:scaleX(1.25)}
   :is(.topic-card,.exercise-list a,.cta,.actions button:enabled,#mark-lesson,#maximize):active {transform:translateY(1px)}
 }
+
+/* Learning tracks share the same completion rules and exercise history. */
+[data-track="knowledge"] {--track:#82caff}
+[data-track="patterns"] {--track:#c7a4ff}
+.track-picker {
+  display:flex;gap:.24rem;flex-wrap:wrap;padding:.28rem;width:fit-content;
+  border:1px solid #48607d;border-radius:.85rem;background:#0a121f;
+}
+.track-picker a {
+  display:flex;align-items:center;gap:.55rem;padding:.5rem .88rem;border-radius:.58rem;
+  font-size:.96rem;font-weight:600;text-decoration:none;color:var(--track,var(--cyan));
+}
+.track-picker a:hover {background:#20304a}
+.track-picker a[aria-current] {background:var(--track,var(--cyan));color:#071323}
+.learning .track-picker a span {
+  font-size:.83em;color:inherit;font-weight:600;font-variant-numeric:tabular-nums;
+  border-radius:.3rem;background:color-mix(in srgb,currentColor 11%,transparent);padding:0 .34rem;
+}
+.path-meters,.learning .chapter-progress {display:grid;gap:.4rem;width:100%;align-items:center}
+.overview .page-heading .path-meters {margin-top:1.1rem;width:min(100%,33rem)}
+.track-meter {
+  color:var(--track);display:grid;align-items:center;gap:.85rem;
+  grid-template-columns:6.2rem minmax(2rem,1fr) 4rem;font-size:.94rem;font-weight:570;
+}
+.track-meter span:last-child {text-align:right;color:#e6f0ff;font-variant-numeric:tabular-nums}
+.track-meter progress {width:100%;height:.37rem;accent-color:var(--track)}
+.track-meter progress::-webkit-progress-value {background:var(--track)}
+.track-meter progress::-moz-progress-bar {background:var(--track)}
+.track-meter.finished {--track:var(--green)}
+.track-section {margin-top:2rem}
+.group-meter {margin-bottom:1.05rem}
+.group-meter .track-meter {display:flex;font-size:1.25rem;font-weight:650}
+.group-meter .track-meter span:last-child {font-size:1rem}
+.group-meter progress {flex:1;max-width:9rem}
+.track-section .topic-card:not(.completed) {border-left:3px solid var(--track)}
+.track-section .topic-card:not(.completed):hover {border-color:var(--track)}
+.track-label {display:inline-block;padding:.22rem .65rem;border-radius:.45rem;color:var(--track);
+  font-weight:640;font-size:.91rem;background:color-mix(in srgb,var(--track) 13%,#101927)}
+.reading .lesson-id {color:var(--track)}
+.pitfall {display:grid;gap:.24em;padding:.9em 1.25em;background:#251f18;border:1px solid #a48047;border-radius:.75em;margin:1.35em 0}
+.pitfall strong {color:#ffd38b}
+.template-row {display:flex;align-items:center;justify-content:space-between;gap:1em;color:var(--track);font-size:.88em;margin-top:1.3em}
+.template-row button {font:inherit;font-size:.92em;color:#f4f7ff;background:#17243a;border:1px solid #778aaa;border-radius:.45em;padding:.25em .7em;cursor:pointer}
+.template-row button:hover {border-color:var(--track)}
+.example-py {min-width:0;margin:1.25em 0}
+.example-py .template-row {margin:0 0 .55em;gap:.55em;flex-wrap:wrap}
+.example-py .template-row strong {margin-right:auto}
+.example-py .template-row button {min-height:2.1rem;white-space:nowrap}
+.example-py .template-row button:disabled {cursor:default;opacity:.55}
+.example-py .template-row .check-py {background:var(--cyan);border-color:var(--cyan);color:#04191e;font-weight:700;min-width:5em}
+.example-py .py-feedback {font-size:.87em;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.example-py .py-feedback:not(:empty) {margin:.25em 0 .6em}
+.example-py .py-save-state {font-size:.92em;font-weight:550;color:var(--muted)}
+.example-py .py-save-state:not(:empty) {margin-left:.8em}
+.example-py .py-save-state.saved {color:var(--green)}
+.example-py .py-feedback[data-state=error] {color:#ffada5}
+.example-py.code-pane :is(.cm-editor,textarea) {
+  background:#000;height:auto;min-height:0;border:1px solid var(--frame);
+  border-left:3px solid var(--track);border-radius:.6rem;resize:none;
+  font:var(--code)/1.72 var(--mono)
+}
+.example-py.code-pane textarea[hidden] {display:none}
+.example-py.code-pane .cm-editor .cm-scroller {font-size:inherit;line-height:inherit}
+.example-py .cm-editor:not(.cm-focused) :is(.cm-activeLine,.cm-activeLineGutter) {background:transparent}
+.example-py .cm-editor .cm-gutters {font-size:.85em}
+@media(max-width:32rem) {
+  .example-py .template-row strong {flex-basis:100%}
+  .example-py .template-row {justify-content:flex-end;gap:.4em}
+  .example-py .template-row button {padding-inline:.55em}
+}
+@media(max-width:42rem) {
+  .track-picker {gap:.12rem;padding:.19rem}
+  .track-picker a {font-size:.85rem;padding:.5rem .55rem;gap:.32rem}
+  .learning .track-picker a span {padding:0 .2rem}
+  .track-meter {gap:.5rem;grid-template-columns:5.9rem minmax(1rem,1fr) 3.35rem;font-size:.87rem}
+  .lesson .guide {padding:.95em 1em}
+}
+@media(max-width:24rem) {
+  .track-picker a {font-size:.8rem;padding:.5rem .42rem}
+}
+
+/* Python example and exercise controls */
+.important-tag {
+  display:inline-block;vertical-align:middle;margin-left:.55rem;padding:.12rem .44rem;
+  border-radius:.35rem;font:600 .74rem/1.4 var(--sans);letter-spacing:0;
+  color:#ffdb86;background:#3b2c18;border:1px solid #917444;
+}
+.learning .example-py .py-feedback {
+  white-space:pre-wrap;overflow-wrap:anywhere;color:#c9f5dd;
+  font: .85em/1.55 var(--mono);max-height:15rem;overflow:auto;
+}
+.learning .example-py .py-feedback[data-state=error] {color:#ffb6ae}
+.learning .example-py.code-pane textarea {width:100%;height: auto;resize:vertical;min-height:9em}
+.learning .example-py .cm-scroller {overflow:auto}
+.learning .example-py .cm-editor {max-height:75vh}
+.reading .example-heading h3 {font-family:var(--mono);overflow-wrap:anywhere}
+.lesson-table td {white-space:pre-wrap;overflow-wrap:anywhere}
+#more-examples, #related {margin-block:1.1rem}
+#more-examples summary, #related summary {cursor:pointer;color:var(--cyan);font-weight:560}
+#related a {display:block;margin:.65rem 0}
+#more-examples pre {margin-block:.7rem}
+#question {white-space:pre-line}
+#exercise .prompt pre {overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:42rem) {
+  .brand {font-size:.92rem}
+  .learning .track-picker {max-width:100%}
+  .exercise-nav .actions {flex-wrap:wrap}
+}
+
+.pitfall span + strong {margin-top:.65em}
+.lesson-concepts p strong {color:var(--track)}

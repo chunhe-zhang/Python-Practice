@@ -1,541 +1,95 @@
-// Lessons share the exercise IDs used by the grader and saved drafts.
-export const chapters = [];
-export const topics = [];
-function chapter(id, title, summary) {
-  chapters.push({ id, title, summary, parts: [] });
+export const chapters = [
+  {"id": "basics", "title": "Function Basics", "summary": "Write small functions with clear return values, loop bounds and stopping conditions."},
+  {"id": "strings", "title": "String Problems", "summary": "Work with words and characters, compare both ends, and recognize repeated runs."},
+  {"id": "maps", "title": "Hash Lookups", "summary": "Recognize repeats, compare character counts and find complements without nested loops."},
+  {"id": "calendar", "title": "Calendar Dates", "summary": "Work with ISO dates, inclusive ranges, weekday offsets and month boundaries."},
+  {"id": "arrays", "title": "Lists and Search", "summary": "Choose between a single scan, two pointers, binary search and a sliding window."},
+  {"id": "time", "title": "Time and Intervals", "summary": "Convert clock values, compare intervals and combine overlapping ranges."},
+  {"id": "parsing", "title": "Parsing and Validation", "summary": "Check small input formats and track nested structures with a stack."},
+  {"id": "numeric", "title": "Numbers and NumPy", "summary": "Solve small integer problems, then try two optional NumPy tools for dates and arrays."}
+];
+
+export const topics = [
+  {"id": "flow", "title": "Guard Clauses", "chapterId": "basics", "summary": "Return early when an input is missing or invalid.", "track": "knowledge", "learn": ["lc-bounded"], "tools": [["x is None", "Test for missing input without rejecting zero."], ["return value", "Leave the function immediately."]], "question": "Return the absolute change between two readings. A missing reading makes the change unknown.", "code": "def distance(a, b):\n    if a is None or b is None:\n        return None\n    return abs(a - b)", "fn": "distance", "params": "a, b", "tests": [{"args": [0, -4], "expected": 4}, {"args": [null, 0], "expected": null}, {"args": [5, 5], "expected": 0}], "trace": {"columns": ["Check", "Value"], "rows": [["a is None", "False"], ["b is None", "False"], ["a - b", "4"], ["abs(4)", "4"]]}, "note": "Zero is a real reading. A truthiness check would discard it.", "number": "1.1", "calls": [["distance(0, -4)", "4"], ["distance(None, 0)", "None"], ["distance(5, 5)", "0"]], "inputs": [["a", "0"], ["b", "-4"]]},
+  {"id": "bounds", "title": "Range Boundaries", "chapterId": "basics", "summary": "Generate integer steps in either direction.", "track": "knowledge", "learn": ["lc-inclusive"], "tools": [["range(start, stop, step)", "Stop before the endpoint. A step cannot be zero."], ["list(range(n))", "Collect the integers from zero up to n minus one."]], "question": "Count backwards by two, including zero if you land on it.", "code": "def countdown(n):\n    return list(range(n, -1, -2))", "fn": "countdown", "params": "n", "tests": [{"args": [4], "expected": [4, 2, 0]}, {"args": [3], "expected": [3, 1]}, {"args": [0], "expected": [0]}], "trace": {"columns": ["Candidate", "Action"], "rows": [["4", "Keep"], ["2", "Keep"], ["0", "Keep"], ["-2", "Stop"]]}, "note": "For a negative step, use a stop below the last allowed value.", "number": "1.2", "calls": [["countdown(4)", "[4, 2, 0]"], ["countdown(3)", "[3, 1]"], ["countdown(0)", "[0]"]], "inputs": [["n", "4"]]},
+  {"id": "alignment", "title": "Tracking Positions", "chapterId": "basics", "summary": "Use enumerate to keep positions while iterating over values.", "track": "knowledge", "learn": ["lc-equal-index"], "tools": [["enumerate(items)", "Produce zero-based index and value pairs."], ["enumerate(items, 1)", "Start numbering at one."], ["zip(a, b)", "Pair corresponding elements up to the shorter length."]], "question": "Which positions contain negative numbers? Count from one.", "code": "def negatives(values):\n    positions = []\n    for i, value in enumerate(values, 1):\n        if value < 0:\n            positions.append(i)\n    return positions", "fn": "negatives", "params": "values", "tests": [{"args": [[0, -5, 3, -1]], "expected": [2, 4]}, {"args": [[]], "expected": []}, {"args": [[1]], "expected": []}], "trace": {"columns": ["i", "value", "positions"], "rows": [["1", "0", "[]"], ["2", "-5", "[2]"], ["3", "3", "[2]"], ["4", "-1", "[2, 4]"]]}, "note": "Check whether the caller expects an index or a human-readable position.", "number": "1.3", "calls": [["negatives([0, -5, 3, -1])", "[2, 4]"], ["negatives([])", "[]"], ["negatives([1])", "[]"]], "inputs": [["values", "[0, -5, 3, -1]"]]},
+  {"id": "slicing", "title": "Slicing", "chapterId": "basics", "summary": "Take part of a sequence without changing the original.", "track": "knowledge", "learn": ["lc-split-at"], "tools": [["items[start:stop]", "Include start and exclude stop."], ["items[-k:]", "Take the last k elements for positive k."], ["items[::-1]", "Return a reversed copy."]], "question": "Return the last k letters in reverse order, or an empty string for nonpositive k.", "code": "def reverse_tail(text, k):\n    if k <= 0:\n        return \"\"\n    return text[-k:][::-1]", "fn": "reverse_tail", "params": "text, k", "tests": [{"args": ["python", 3], "expected": "noh"}, {"args": ["cat", 0], "expected": ""}, {"args": ["go", 6], "expected": "og"}], "trace": {"columns": ["Expression", "Value"], "rows": [["text", "'python'"], ["text[-3:]", "'hon'"], ["'hon'[::-1]", "'noh'"]]}, "note": "A slice starting at -0 starts at the beginning.", "number": "1.4", "calls": [["reverse_tail('python', 3)", "'noh'"], ["reverse_tail('cat', 0)", "''"], ["reverse_tail('go', 6)", "'og'"]], "inputs": [["text", "'python'"], ["k", "3"]]},
+  {"id": "early-stop", "title": "First Match", "chapterId": "basics", "summary": "Stop scanning as soon as a condition is satisfied.", "track": "patterns", "learn": ["lc-first-drop"], "tools": [["for item in items", "Consume one item at a time."], ["return None", "Signal no match after the loop."]], "question": "Find the first string longer than the limit.", "code": "def first_long(words, limit):\n    for word in words:\n        if len(word) > limit:\n            return word\n    return None", "fn": "first_long", "params": "words, limit", "tests": [{"args": [["hi", "moon", "sun"], 3], "expected": "moon"}, {"args": [[], 2], "expected": null}, {"args": [["a"], 1], "expected": null}], "trace": {"columns": ["Word", "Length", "Decision"], "rows": [["hi", "2", "Continue"], ["moon", "4", "Return 'moon'"], ["sun", "—", "Never read"]]}, "note": "A return inside the loop ends the scan. Put the no-match return after the loop.", "guide": ["The prompt asks for the first qualifying item, index or failure.", "Scan in the requested order. Return immediately on a match. Only return the fallback if the loop finishes.", "O(n) time in the worst case and O(1) extra space."], "number": "1.5", "calls": [["first_long(['hi', 'moon', 'sun'], 3)", "'moon'"], ["first_long([], 2)", "None"], ["first_long(['a'], 1)", "None"]], "inputs": [["words", "['hi', 'moon', 'sun']"], ["limit", "3"]]},
+  {"id": "strings", "title": "Splitting Words", "chapterId": "strings", "summary": "Separate words and rebuild text with a chosen delimiter.", "track": "knowledge", "learn": ["lc-initials"], "tools": [["text.split()", "Split on whitespace and discard empty fields."], ["text.split(sep)", "Keep empty fields between adjacent separators."], ["sep.join(words)", "Place the separator between words."]], "question": "Join words with a hyphen and lowercase them.", "code": "def slug(text):\n    words = text.lower().split()\n    return \"-\".join(words)", "fn": "slug", "params": "text", "tests": [{"args": ["  New   York "], "expected": "new-york"}, {"args": ["HI"], "expected": "hi"}, {"args": [""], "expected": ""}], "trace": {"columns": ["Operation", "Value"], "rows": [["lower", "'  new   york '"], ["split", "['new', 'york']"], ["join", "'new-york'"]]}, "note": "Using split(' ') would leave empty words when spaces repeat.", "number": "2.1", "calls": [["slug('  New   York ')", "'new-york'"], ["slug('HI')", "'hi'"], ["slug('')", "''"]], "inputs": [["text", "'  New   York '"]]},
+  {"id": "search", "title": "Substring Search", "chapterId": "strings", "summary": "Find a substring and handle the missing case explicitly.", "track": "knowledge", "learn": ["lc-all-occurrences"], "tools": [["text.find(part)", "Return the first index or -1."], ["text.find(part, start)", "Search from start, including that position."], ["text.startswith(prefix)", "Test an exact prefix."]], "question": "Return the suffix after the first slash, or None if absent.", "code": "def suffix(text):\n    i = text.find(\"/\")\n    if i == -1:\n        return None\n    return text[i + 1:]", "fn": "suffix", "params": "text", "tests": [{"args": ["a/b/c"], "expected": "b/c"}, {"args": ["xyz"], "expected": null}, {"args": ["x/"], "expected": ""}], "trace": {"columns": ["Step", "Value"], "rows": [["First slash", "1"], ["Start at", "2"], ["Suffix", "'b/c'"]]}, "note": "A match at index zero is valid. Test for -1 explicitly.", "number": "2.2", "calls": [["suffix('a/b/c')", "'b/c'"], ["suffix('xyz')", "None"], ["suffix('x/')", "''"]], "inputs": [["text", "'a/b/c'"]]},
+  {"id": "palindrome", "title": "Palindrome Check", "chapterId": "strings", "summary": "Compare symmetric positions and stop at the first mismatch.", "track": "patterns", "learn": ["lc-clean-palindrome"], "tools": [["left, right = 0, len(s) - 1", "Point to opposite ends."], ["while left < right", "Stop when the pointers meet or cross."]], "question": "Is this exact string a palindrome? The empty string counts.", "code": "def palindrome(text):\n    left, right = 0, len(text) - 1\n    while left < right:\n        if text[left] != text[right]:\n            return False\n        left += 1\n        right -= 1\n    return True", "fn": "palindrome", "params": "text", "tests": [{"args": ["level"], "expected": true}, {"args": ["abc"], "expected": false}, {"args": [""], "expected": true}], "trace": {"columns": ["Left", "Right", "Compared"], "rows": [["0", "4", "l = l"], ["1", "3", "e = e"], ["2", "2", "Stop"]]}, "note": "Each successful comparison must move both pointers.", "guide": ["The two ends of a sequence must agree as you move inward.", "Decide which characters matter. Compare the ends, stop on a mismatch, then move both pointers toward the middle.", "O(n) time and O(1) extra space for the exact comparison."], "number": "2.3", "calls": [["palindrome('level')", "True"], ["palindrome('abc')", "False"], ["palindrome('')", "True"]], "inputs": [["text", "'level'"]]},
+  {"id": "runs", "title": "Consecutive Characters", "chapterId": "strings", "summary": "Track adjacent runs without counting distant occurrences together.", "track": "patterns", "learn": ["lc-squeeze"], "tools": [["i == 0", "The first item starts a run."], ["text[i - 1]", "Read the preceding character after checking the boundary."]], "question": "Return the length of the longest run of equal characters.", "code": "def longest_run(text):\n    best = current = 0\n    for i, ch in enumerate(text):\n        if i == 0 or ch != text[i - 1]:\n            current = 1\n        else:\n            current += 1\n        best = max(best, current)\n    return best", "fn": "longest_run", "params": "text", "tests": [{"args": ["aabbaaa"], "expected": 3}, {"args": [""], "expected": 0}, {"args": ["abc"], "expected": 1}], "trace": {"columns": ["Character", "Current", "Best"], "rows": [["a", "1", "1"], ["a", "2", "2"], ["b", "1", "2"], ["b", "2", "2"], ["a", "1", "2"], ["a", "2", "2"], ["a", "3", "3"]]}, "note": "A frequency table loses adjacency. Scan in input order.", "guide": ["Repeated values must be adjacent. The same value can start another run later.", "Reset the current length on a change. Otherwise extend it by one. Update the best length at each step.", "O(n) time and O(1) extra space."], "number": "2.4", "calls": [["longest_run('aabbaaa')", "3"], ["longest_run('')", "0"], ["longest_run('abc')", "1"]], "inputs": [["text", "'aabbaaa'"]]},
+  {"id": "prefix", "title": "Longest Common Prefix", "chapterId": "strings", "summary": "Shrink a candidate until every string starts with it.", "track": "patterns", "learn": ["lc-common-suffix"], "tools": [["word.startswith(prefix)", "Compare from position zero."], ["prefix[:-1]", "Remove one trailing character."]], "question": "Find the longest prefix shared by every word. Return an empty string for no words.", "code": "def common_prefix(words):\n    if not words:\n        return \"\"\n    prefix = words[0]\n    for word in words[1:]:\n        while not word.startswith(prefix):\n            prefix = prefix[:-1]\n    return prefix", "fn": "common_prefix", "params": "words", "tests": [{"args": [["plate", "plan", "play"]], "expected": "pla"}, {"args": [[]], "expected": ""}, {"args": [["", "app"]], "expected": ""}, {"args": [["hi"]], "expected": "hi"}], "trace": {"columns": ["Word", "Prefixes tried", "Kept"], "rows": [["plate", "plate", "plate"], ["plan", "plate, plat, pla", "pla"], ["play", "pla", "pla"]]}, "note": "A common substring can start anywhere. A prefix must begin at index zero.", "guide": ["Every word must start with the same sequence of characters.", "Use the first word as the candidate. Shorten it from the right on each mismatch. A valid prefix can never grow when more words arrive.", "If the first word has m characters, repeated slicing can copy O(m²) characters."], "number": "2.5", "calls": [["common_prefix(['plate', 'plan', 'play'])", "'pla'"], ["common_prefix([])", "''"], ["common_prefix(['', 'app'])", "''"], ["common_prefix(['hi'])", "'hi'"]], "inputs": [["words", "['plate', 'plan', 'play']"]]},
+  {"id": "sets", "title": "Set Membership", "chapterId": "maps", "summary": "Track which values have appeared using a set.", "track": "knowledge", "learn": ["lc-share-letter"], "tools": [["set()", "Create an empty set."], ["x in seen", "Test whether x has appeared."], ["seen.add(x)", "Store x once."]], "question": "Find the first character you encounter a second time. Return None if none repeats.", "code": "def first_repeat(text):\n    seen = set()\n    for ch in text:\n        if ch in seen:\n            return ch\n        seen.add(ch)\n    return None", "fn": "first_repeat", "params": "text", "tests": [{"args": ["abcbad"], "expected": "b"}, {"args": ["xyz"], "expected": null}, {"args": [""], "expected": null}], "trace": {"columns": ["Read", "Already seen?", "Action"], "rows": [["a", "No", "Add a"], ["b", "No", "Add b"], ["c", "No", "Add c"], ["b", "Yes", "Return b"]]}, "note": "Check before adding. In abcbad the second b arrives before the second a.", "number": "3.1", "calls": [["first_repeat('abcbad')", "'b'"], ["first_repeat('xyz')", "None"], ["first_repeat('')", "None"]], "inputs": [["text", "'abcbad'"]]},
+  {"id": "counts", "title": "Character Counts", "chapterId": "maps", "summary": "Build a frequency table with a dictionary or Counter.", "track": "knowledge", "learn": ["lc-max-frequency"], "tools": [["counts.get(ch, 0)", "Read the count or use zero if missing."], ["Counter(text)", "Count each character in one pass with collections.Counter."], ["counts[ch] += 1", "Increment an initialized count."]], "question": "Count how many distinct characters appear at least twice.", "code": "from collections import Counter\n\ndef repeated_kinds(text):\n    counts = Counter(text)\n    return sum(n >= 2 for n in counts.values())", "fn": "repeated_kinds", "params": "text", "tests": [{"args": ["pepper"], "expected": 2}, {"args": ["abc"], "expected": 0}, {"args": [""], "expected": 0}], "trace": {"columns": ["Character", "Count", "Count ≥ 2"], "rows": [["p", "3", "True"], ["e", "2", "True"], ["r", "1", "False"]]}, "note": "Each True contributes one. The result counts character types, not extra occurrences.", "number": "3.2", "calls": [["repeated_kinds('pepper')", "2"], ["repeated_kinds('abc')", "0"], ["repeated_kinds('')", "0"]], "inputs": [["text", "'pepper'"]]},
+  {"id": "unique", "title": "First Non-Repeating Character", "chapterId": "maps", "summary": "Count once, then scan the original order for a count of one.", "track": "patterns", "learn": ["lc-unique-index"], "tools": [["from collections import Counter", "Import the standard library frequency counter."], ["counts = Counter(text)", "Count all characters, including those later in the string."], ["counts[ch] == 1", "Keep a character that occurs exactly once."]], "question": "Return the first character occurring exactly once, or None. Match case exactly.", "code": "from collections import Counter\n\ndef first_unique(text):\n    counts = Counter(text)\n    for ch in text:\n        if counts[ch] == 1:\n            return ch\n    return None", "fn": "first_unique", "params": "text", "tests": [{"args": ["swiss"], "expected": "w"}, {"args": ["aabb"], "expected": null}, {"args": [""], "expected": null}, {"args": ["aA"], "expected": "a"}], "trace": {"columns": ["Index", "Character", "Final count", "Second pass"], "rows": [["0", "s", "3", "Skip"], ["1", "w", "1", "Return w"], ["2", "i", "1", "Already stopped"], ["3", "s", "3", "Already stopped"], ["4", "s", "3", "Already stopped"]]}, "note": "The first s looks unique until the last two arrive. Only decide after counting the full string.", "guide": ["The answer depends on the full string, but the first valid position matters.", "Count every character first. Then scan left to right and return the first character with a final count of one. Return None if none qualifies.", "O(n) expected time and O(k) extra space for k distinct characters."], "number": "3.3", "calls": [["first_unique('swiss')", "'w'"], ["first_unique('aabb')", "None"], ["first_unique('')", "None"], ["first_unique('aA')", "'a'"]], "inputs": [["text", "'swiss'"]]},
+  {"id": "anagram", "title": "Anagram Check", "chapterId": "maps", "summary": "Compare character frequencies, including repeated letters.", "track": "patterns", "learn": ["lc-spell"], "tools": [["Counter(a) == Counter(b)", "Require the same count for every character."], ["text.lower()", "Normalize case when the prompt allows it."]], "question": "Do two lowercase words contain exactly the same letters with the same multiplicities?", "code": "from collections import Counter\n\ndef anagram(a, b):\n    return Counter(a) == Counter(b)", "fn": "anagram", "params": "a, b", "tests": [{"args": ["abb", "aab"], "expected": false}, {"args": ["listen", "silent"], "expected": true}, {"args": ["", ""], "expected": true}], "trace": {"columns": ["Letter", "abb", "aab", "Equal?"], "rows": [["a", "1", "2", "No"], ["b", "2", "1", "No"]]}, "note": "Both words have the same set of letters and the same length. Their frequencies differ.", "guide": ["Order may change, but the number of copies of each character must stay the same.", "Apply only the permitted normalization, count both strings and compare the entire frequency tables.", "O(n + m) expected time and O(k) extra space for k distinct characters."], "number": "3.4", "calls": [["anagram('abb', 'aab')", "False"], ["anagram('listen', 'silent')", "True"], ["anagram('', '')", "True"]], "inputs": [["a", "'abb'"], ["b", "'aab'"]]},
+  {"id": "two-sum", "title": "Two Sum", "chapterId": "maps", "summary": "Find a previous index for the complement of the current number.", "track": "patterns", "learn": ["lc-pair-diff"], "tools": [["target - x", "Compute the value needed to finish the pair."], ["seen.setdefault(x, i)", "Remember the earliest index of x."]], "question": "Return indices of two integers adding to target. Prefer the earliest second index, then earliest first index. Return [] if missing.", "code": "def two_sum(nums, target):\n    seen = {}\n    for j, x in enumerate(nums):\n        need = target - x\n        if need in seen:\n            return [seen[need], j]\n        seen.setdefault(x, j)\n    return []", "fn": "two_sum", "params": "nums, target", "tests": [{"args": [[4, 1, 4], 8], "expected": [0, 2]}, {"args": [[4], 8], "expected": []}, {"args": [[2, 5, 3], 8], "expected": [1, 2]}], "trace": {"columns": ["j", "x", "Need", "Action"], "rows": [["0", "4", "4", "Store 4 at 0"], ["1", "1", "7", "Store 1 at 1"], ["2", "4", "4", "Return [0, 2]"]]}, "note": "Look up the complement before storing the current index to avoid using it twice.", "guide": ["You need a pair of distinct positions satisfying an exact sum.", "For each number, look up its complement among earlier entries. Store the current position only after that lookup fails.", "O(n) expected time and O(n) extra space."], "number": "3.5", "calls": [["two_sum([4, 1, 4], 8)", "[0, 2]"], ["two_sum([4], 8)", "[]"], ["two_sum([2, 5, 3], 8)", "[1, 2]"]], "inputs": [["nums", "[4, 1, 4]"], ["target", "8"]]},
+  {"id": "iso", "title": "Date Arithmetic", "chapterId": "calendar", "summary": "Convert ISO strings to dates before adding days or measuring gaps.", "track": "knowledge", "learn": ["lc-date-span"], "tools": [["date.fromisoformat(text)", "Parse a valid YYYY-MM-DD string."], ["timedelta(days=n)", "Represent n calendar days."], ["day.isoformat()", "Return a YYYY-MM-DD string."], ["(end - start).days", "Count elapsed days, excluding the starting day."]], "question": "Shift a calendar date by a signed number of days.", "code": "from datetime import date, timedelta\n\ndef shift(day, n):\n    start = date.fromisoformat(day)\n    return (start + timedelta(days=n)).isoformat()", "fn": "shift", "params": "day, n", "tests": [{"args": ["2024-02-28", 2], "expected": "2024-03-01"}, {"args": ["2025-01-01", -1], "expected": "2024-12-31"}, {"args": ["2025-03-01", 0], "expected": "2025-03-01"}], "trace": {"columns": ["Days added", "Date"], "rows": [["0", "2024-02-28"], ["1", "2024-02-29"], ["2", "2024-03-01"]]}, "note": "Use calendar arithmetic to handle leap years and changing month lengths.", "number": "4.1", "calls": [["shift('2024-02-28', 2)", "'2024-03-01'"], ["shift('2025-01-01', -1)", "'2024-12-31'"], ["shift('2025-03-01', 0)", "'2025-03-01'"]], "inputs": [["day", "'2024-02-28'"], ["n", "2"]]},
+  {"id": "weekday", "title": "Weekday Offsets", "chapterId": "calendar", "summary": "Find the next occurrence of a weekday using modulo seven.", "track": "knowledge", "learn": ["lc-next-friday"], "tools": [["day.weekday()", "Monday is 0 and Sunday is 6."], ["(target - current) % 7", "Days to the target weekday, counting today if it matches."]], "question": "Return the first Monday on or after a valid ISO date.", "code": "from datetime import date, timedelta\n\ndef next_monday(day):\n    start = date.fromisoformat(day)\n    offset = (0 - start.weekday()) % 7\n    return (start + timedelta(days=offset)).isoformat()", "fn": "next_monday", "params": "day", "tests": [{"args": ["2025-05-02"], "expected": "2025-05-05"}, {"args": ["2025-05-05"], "expected": "2025-05-05"}, {"args": ["2024-12-31"], "expected": "2025-01-06"}], "trace": {"columns": ["Step", "Value"], "rows": [["Friday", "4"], ["Monday", "0"], ["(0 - 4) % 7", "3"], ["Friday + 3 days", "2025-05-05"]]}, "note": "An offset of zero means today. For a strictly later match, replace zero with seven.", "number": "4.2", "calls": [["next_monday('2025-05-02')", "'2025-05-05'"], ["next_monday('2025-05-05')", "'2025-05-05'"], ["next_monday('2024-12-31')", "'2025-01-06'"]], "inputs": [["day", "'2025-05-02'"]]},
+  {"id": "sundays", "title": "All Sundays in a Date Range", "chapterId": "calendar", "summary": "Align the first Sunday, then step seven days at a time.", "track": "patterns", "learn": ["lc-count-mondays"], "tools": [["date.fromisoformat(text)", "Turn a valid YYYY-MM-DD string into a date."], ["(6 - first.weekday()) % 7", "The offset from the first date to Sunday. It is zero on Sunday."], ["(last - first).days", "The span in days between the two endpoints."], ["range(offset, span + 1, 7)", "Step by whole weeks through the inclusive end."], ["first + timedelta(days=i)", "Move i days from the first date."]], "question": "List all Sundays between two valid ISO dates, including both endpoints. Return [] if the range is reversed.", "code": "from datetime import date, timedelta\n\ndef all_sundays(start, end):\n    first = date.fromisoformat(start)\n    last = date.fromisoformat(end)\n    offset = (6 - first.weekday()) % 7\n    span = (last - first).days\n\n    return [\n        (first + timedelta(days=i)).isoformat()\n        for i in range(offset, span + 1, 7)\n    ]", "fn": "all_sundays", "params": "start, end", "tests": [{"args": ["2025-05-02", "2025-05-18"], "expected": ["2025-05-04", "2025-05-11", "2025-05-18"]}, {"args": ["2025-05-04", "2025-05-04"], "expected": ["2025-05-04"]}, {"args": ["2025-05-02", "2025-05-03"], "expected": []}, {"args": ["2025-05-10", "2025-05-04"], "expected": []}], "trace": {"columns": ["Offset", "Date", "Decision"], "rows": [["0", "2025-05-02", "Friday, add 2"], ["2", "2025-05-04", "Include"], ["9", "2025-05-11", "Include"], ["16", "2025-05-18", "Include the endpoint"], ["23", "2025-05-25", "Outside the range"]]}, "note": "The span is 16 days. Using 16 as the exclusive range stop would lose the last Sunday.", "guide": ["The prompt asks for every occurrence of one weekday in a date range.", "Convert both strings to dates. Monday is 0 and Sunday is 6. Use modulo seven to reach the first Sunday, then jump one week at a time. Include the end date if it qualifies.", "O(k + 1) time for k returned dates and O(1) extra space beyond the result."], "number": "4.3", "calls": [["all_sundays('2025-05-02', '2025-05-18')", "['2025-05-04', '2025-05-11', '2025-05-18']"], ["all_sundays('2025-05-04', '2025-05-04')", "['2025-05-04']"], ["all_sundays('2025-05-02', '2025-05-03')", "[]"], ["all_sundays('2025-05-10', '2025-05-04')", "[]"]], "inputs": [["start", "'2025-05-02'"], ["end", "'2025-05-18'"]]},
+  {"id": "months", "title": "Month Boundaries", "chapterId": "calendar", "summary": "Use the calendar to find the last valid day of a month.", "track": "patterns", "learn": ["lc-left-month"], "tools": [["monthrange(year, month)", "Return the first weekday and number of days in a month."], ["day.replace(day=n)", "Set the day of the month and retain the year and month."]], "question": "Return the last calendar date in the month containing an ISO date.", "code": "from calendar import monthrange\nfrom datetime import date\n\ndef month_end(day):\n    d = date.fromisoformat(day)\n    _, length = monthrange(d.year, d.month)\n    return d.replace(day=length).isoformat()", "fn": "month_end", "params": "day", "tests": [{"args": ["2024-02-10"], "expected": "2024-02-29"}, {"args": ["2023-02-01"], "expected": "2023-02-28"}, {"args": ["2025-12-31"], "expected": "2025-12-31"}], "trace": {"columns": ["Expression", "Result"], "rows": [["d.year, d.month", "2024, 2"], ["monthrange(2024, 2)", "(3, 29)"], ["d.replace(day=29)", "2024-02-29"]]}, "note": "The first value of monthrange is the weekday of the first day. Use the second for length.", "guide": ["The required date depends on how many days a month contains.", "Read the year and month, look up the actual month length and set the day to that length. This handles February and December without special cases.", "O(1) time and space."], "number": "4.4", "calls": [["month_end('2024-02-10')", "'2024-02-29'"], ["month_end('2023-02-01')", "'2023-02-28'"], ["month_end('2025-12-31')", "'2025-12-31'"]], "inputs": [["day", "'2024-02-10'"]]},
+  {"id": "sort", "title": "Sorting Keys", "chapterId": "arrays", "summary": "Control ordering and preserve the original list.", "track": "knowledge", "learn": ["lc-absolute-sort"], "tools": [["sorted(items, key=fn)", "Return a sorted copy. Equal keys retain input order."], ["(len(s), s)", "Compare length first, then text for ties."]], "question": "Sort lowercase words by length, breaking ties alphabetically.", "code": "def by_length(words):\n    return sorted(words, key=lambda word: (len(word), word))", "fn": "by_length", "params": "words", "tests": [{"args": [["bee", "go", "ant"]], "expected": ["go", "ant", "bee"]}, {"args": [[]], "expected": []}, {"args": [["z", "a", "z"]], "expected": ["a", "z", "z"]}], "trace": {"columns": ["Word", "Key", "Output position"], "rows": [["bee", "(3, bee)", "3"], ["go", "(2, go)", "1"], ["ant", "(3, ant)", "2"]]}, "note": "list.sort() changes the list in place and returns None.", "number": "5.1", "calls": [["by_length(['bee', 'go', 'ant'])", "['go', 'ant', 'bee']"], ["by_length([])", "[]"], ["by_length(['z', 'a', 'z'])", "['a', 'z', 'z']"]], "inputs": [["words", "['bee', 'go', 'ant']"]]},
+  {"id": "bisect", "title": "Binary Search", "chapterId": "arrays", "summary": "Locate a boundary in sorted input, even when a value repeats.", "track": "knowledge", "learn": ["lc-last-position"], "tools": [["bisect_left(a, x)", "First index whose value is at least x, or len(a)."], ["bisect_right(a, x)", "First index whose value exceeds x, or len(a)."]], "question": "Count occurrences of a target in a list sorted in ascending order.", "code": "from bisect import bisect_left, bisect_right\n\ndef occurrences(nums, target):\n    left = bisect_left(nums, target)\n    right = bisect_right(nums, target)\n    return right - left", "fn": "occurrences", "params": "nums, target", "tests": [{"args": [[1, 2, 2, 2, 5], 2], "expected": 3}, {"args": [[], 1], "expected": 0}, {"args": [[1, 3], 2], "expected": 0}], "trace": {"columns": ["Boundary", "Index", "Meaning"], "rows": [["left", "1", "First 2"], ["right", "4", "First value above 2"], ["right - left", "3", "Three copies"]]}, "note": "The right boundary is exclusive. Neither insertion point guarantees a match.", "number": "5.2", "calls": [["occurrences([1, 2, 2, 2, 5], 2)", "3"], ["occurrences([], 1)", "0"], ["occurrences([1, 3], 2)", "0"]], "inputs": [["nums", "[1, 2, 2, 2, 5]"], ["target", "2"]]},
+  {"id": "pointers", "title": "Two Pointers", "chapterId": "arrays", "summary": "Move one end of a sorted list to rule out impossible pairs.", "track": "patterns", "learn": ["lc-closest-pair"], "tools": [["nums[left] + nums[right]", "Try the remaining extremes."], ["left += 1", "Raise the smaller value when the sum is too low."], ["right -= 1", "Lower the larger value when the sum is too high."]], "question": "Can two different positions in a sorted list sum to the target?", "code": "def has_pair(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        total = nums[left] + nums[right]\n        if total == target:\n            return True\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return False", "fn": "has_pair", "params": "nums, target", "tests": [{"args": [[1, 3, 5, 9], 8], "expected": true}, {"args": [[4], 8], "expected": false}, {"args": [[4, 4], 8], "expected": true}], "trace": {"columns": ["Left value", "Right value", "Sum", "Action"], "rows": [["1", "9", "10", "Move right inward"], ["1", "5", "6", "Move left inward"], ["3", "5", "8", "Return True"]]}, "note": "Moving one pointer is safe because the input is already sorted.", "guide": ["You need a pair from sorted input and can decide which direction improves the sum.", "Start at the two extremes. If the sum is too small, the smallest value cannot work with any remaining partner. Discard it. Apply the opposite rule if the sum is too large.", "O(n) time and O(1) extra space."], "number": "5.3", "calls": [["has_pair([1, 3, 5, 9], 8)", "True"], ["has_pair([4], 8)", "False"], ["has_pair([4, 4], 8)", "True"]], "inputs": [["nums", "[1, 3, 5, 9]"], ["target", "8"]]},
+  {"id": "window", "title": "Fixed Sliding Window", "chapterId": "arrays", "summary": "Move a fixed-width window by removing one value and adding the next.", "track": "patterns", "learn": ["lc-vowels-window"], "tools": [["sum(nums[:k])", "Initialize the first complete window."], ["nums[i - k]", "Read the outgoing value when i enters."]], "question": "Find the largest sum of exactly k consecutive integers. Return None for invalid widths.", "code": "def largest_sum(nums, k):\n    if not 1 <= k <= len(nums):\n        return None\n\n    current = best = sum(nums[:k])\n    for i in range(k, len(nums)):\n        current += nums[i] - nums[i - k]\n        best = max(best, current)\n    return best", "fn": "largest_sum", "params": "nums, k", "tests": [{"args": [[2, -1, 4, 3], 2], "expected": 7}, {"args": [[-4, -2], 1], "expected": -2}, {"args": [[], 2], "expected": null}], "trace": {"columns": ["Window", "Update", "Sum", "Best"], "rows": [["[2, -1]", "Initialize", "1", "1"], ["[-1, 4]", "1 - 2 + 4", "3", "3"], ["[4, 3]", "3 - (-1) + 3", "7", "7"]]}, "note": "Start with the first actual sum. A default of zero fails when every sum is negative.", "guide": ["The problem asks about every contiguous slice of exactly k items.", "Compute the first sum once. Move right one position by subtracting the outgoing value and adding the incoming value. Keep the best complete window.", "O(n) time. The initial slice copies k values, so this version uses O(k) extra space."], "number": "5.4", "calls": [["largest_sum([2, -1, 4, 3], 2)", "7"], ["largest_sum([-4, -2], 1)", "-2"], ["largest_sum([], 2)", "None"]], "inputs": [["nums", "[2, -1, 4, 3]"], ["k", "2"]]},
+  {"id": "variable", "title": "Longest Unique Substring", "chapterId": "arrays", "summary": "Expand a window until a repeated character forces the left edge forward.", "track": "patterns", "learn": ["lc-unique-slice"], "tools": [["last[ch]", "Most recent index of a character."], ["max(left, last[ch] + 1)", "Skip a duplicate only if it is inside the window."]], "question": "Return the length of the longest substring without a repeated character.", "code": "def unique_length(text):\n    left = best = 0\n    last = {}\n    for right, ch in enumerate(text):\n        if ch in last:\n            left = max(left, last[ch] + 1)\n        last[ch] = right\n        best = max(best, right - left + 1)\n    return best", "fn": "unique_length", "params": "text", "tests": [{"args": ["abba"], "expected": 2}, {"args": [""], "expected": 0}, {"args": ["abcda"], "expected": 4}], "trace": {"columns": ["Index", "Character", "Left", "Window", "Best"], "rows": [["0", "a", "0", "a", "1"], ["1", "b", "0", "ab", "2"], ["2", "b", "2", "b", "2"], ["3", "a", "2", "ba", "2"]]}, "note": "At index 3 the earlier a is already outside the window. Moving left back to 1 would admit both copies of b.", "guide": ["You want the longest contiguous stretch satisfying a condition that can break as you extend it.", "Move the right end one step at a time. If the new character is already in the window, move the left end just past its previous position. Measure the new length.", "O(n) expected time and O(k) space for k distinct characters."], "number": "5.5", "calls": [["unique_length('abba')", "2"], ["unique_length('')", "0"], ["unique_length('abcda')", "4"]], "inputs": [["text", "'abba'"]]},
+  {"id": "clock", "title": "Clock Arithmetic", "chapterId": "time", "summary": "Convert a 24-hour clock to minutes and wrap at midnight.", "track": "knowledge", "learn": ["lc-elapsed"], "tools": [["divmod(total, 60)", "Return hours and remaining minutes."], ["total % 1440", "Wrap any minute offset into one day."], ["f\"{n:02d}\"", "Show at least two digits."]], "question": "Add a signed number of minutes to a valid HH:MM time and return HH:MM.", "code": "def shift_time(clock, minutes):\n    h, m = map(int, clock.split(\":\"))\n    total = (60 * h + m + minutes) % 1440\n    hour, minute = divmod(total, 60)\n    return f\"{hour:02d}:{minute:02d}\"", "fn": "shift_time", "params": "clock, minutes", "tests": [{"args": ["23:55", 8], "expected": "00:03"}, {"args": ["00:05", -10], "expected": "23:55"}, {"args": ["09:12", 1440], "expected": "09:12"}], "trace": {"columns": ["Step", "Value"], "rows": [["Start in minutes", "1435"], ["Add 8", "1443"], ["Remainder after one day", "3"], ["Hour and minute", "0, 3"], ["Formatted", "00:03"]]}, "note": "Modulo handles midnight in both directions.", "number": "6.1", "calls": [["shift_time('23:55', 8)", "'00:03'"], ["shift_time('00:05', -10)", "'23:55'"], ["shift_time('09:12', 1440)", "'09:12'"]], "inputs": [["clock", "'23:55'"], ["minutes", "8"]]},
+  {"id": "overlap", "title": "Interval Overlap", "chapterId": "time", "summary": "Use the later start and earlier end to measure shared time.", "track": "knowledge", "learn": ["lc-intersect"], "tools": [["max(a, c)", "Find when both intervals have started."], ["min(b, d)", "Find the first ending time."], ["start < end", "Require positive overlap."]], "question": "Return the length shared by two half-open intervals [a, b) and [c, d). Inputs are ordered integers.", "code": "def overlap(a, b, c, d):\n    start = max(a, c)\n    end = min(b, d)\n    return max(0, end - start)", "fn": "overlap", "params": "a, b, c, d", "tests": [{"args": [2, 8, 5, 12], "expected": 3}, {"args": [1, 3, 3, 5], "expected": 0}, {"args": [2, 7, 3, 4], "expected": 1}], "trace": {"columns": ["Step", "Value"], "rows": [["Later start", "5"], ["Earlier end", "8"], ["Shared length", "3"]]}, "note": "A shared endpoint alone contributes zero minutes.", "number": "6.2", "calls": [["overlap(2, 8, 5, 12)", "3"], ["overlap(1, 3, 3, 5)", "0"], ["overlap(2, 7, 3, 4)", "1"]], "inputs": [["a", "2"], ["b", "8"], ["c", "5"], ["d", "12"]]},
+  {"id": "merge", "title": "Merge Intervals", "chapterId": "time", "summary": "Sort by start time and extend the current interval until a gap appears.", "track": "patterns", "learn": ["lc-blocks"], "tools": [["sorted(intervals)", "Compare starts first, then ends."], ["merged[-1][1]", "Read the farthest end of the last merged interval."]], "question": "Combine overlapping or touching [start, end] intervals and return them sorted by start.", "code": "def merge(intervals):\n    merged = []\n    for start, end in sorted(intervals):\n        if not merged or start > merged[-1][1]:\n            merged.append([start, end])\n        else:\n            merged[-1][1] = max(merged[-1][1], end)\n    return merged", "fn": "merge", "params": "intervals", "tests": [{"args": [[[6, 8], [1, 4], [2, 3], [4, 5]]], "expected": [[1, 5], [6, 8]]}, {"args": [[]], "expected": []}, {"args": [[[2, 4], [1, 5]]], "expected": [[1, 5]]}], "trace": {"columns": ["Next", "Action", "Merged"], "rows": [["[1, 4]", "Start", "[[1, 4]]"], ["[2, 3]", "Contained", "[[1, 4]]"], ["[4, 5]", "Extend", "[[1, 5]]"], ["[6, 8]", "Gap", "[[1, 5], [6, 8]]"]]}, "note": "A contained interval must never shorten the current end.", "guide": ["Overlapping ranges must become a single block of covered time.", "Sort by start. Compare each start with the farthest end already covered. Extend that end on overlap or start another block after a gap.", "O(n log n) time for sorting and O(n) extra space."], "number": "6.3", "calls": [["merge([[6, 8], [1, 4], [2, 3], [4, 5]])", "[[1, 5], [6, 8]]"], ["merge([])", "[]"], ["merge([[2, 4], [1, 5]])", "[[1, 5]]"]], "inputs": [["intervals", "[[6, 8], [1, 4], [2, 3], [4, 5]]"]]},
+  {"id": "schedule", "title": "Non-Overlapping Meetings", "chapterId": "time", "summary": "Choose the earliest finish to leave room for later meetings.", "track": "patterns", "learn": ["lc-cancel"], "tools": [["sorted(slots, key=lambda s: s[1])", "Process earlier finishes first."], ["start >= free_at", "Allow the next meeting to start at the previous end."]], "question": "Return the maximum number of meetings you can attend. Each [start, end) has positive length.", "code": "def most_meetings(slots):\n    free_at = None\n    count = 0\n    for start, end in sorted(slots, key=lambda s: s[1]):\n        if free_at is None or start >= free_at:\n            free_at = end\n            count += 1\n    return count", "fn": "most_meetings", "params": "slots", "tests": [{"args": [[[0, 6], [1, 3], [2, 4], [3, 5]]], "expected": 2}, {"args": [[]], "expected": 0}, {"args": [[[1, 2], [2, 3]]], "expected": 2}], "trace": {"columns": ["Slot", "Decision", "Free at", "Count"], "rows": [["[1, 3]", "Take", "3", "1"], ["[2, 4]", "Skip", "3", "1"], ["[3, 5]", "Take", "5", "2"], ["[0, 6]", "Skip", "5", "2"]]}, "note": "Picking the earliest start would take [0, 6] and block every other meeting.", "guide": ["You want the largest number of compatible meetings. Every meeting is worth the same.", "Choose the earliest finish among available meetings. It leaves at least as much time for the remaining meetings as any other first choice.", "O(n log n) time for sorting and O(n) extra space for the sorted copy."], "number": "6.4", "calls": [["most_meetings([[0, 6], [1, 3], [2, 4], [3, 5]])", "2"], ["most_meetings([])", "0"], ["most_meetings([[1, 2], [2, 3]])", "2"]], "inputs": [["slots", "[[0, 6], [1, 3], [2, 4], [3, 5]]"]]},
+  {"id": "digits", "title": "Digit Checks", "chapterId": "parsing", "summary": "Validate the whole string before converting it to an integer.", "track": "knowledge", "learn": ["lc-pin"], "tools": [["s.isascii()", "Require ASCII characters."], ["s.isdigit()", "Require one or more digit characters."], ["int(s)", "Convert valid numeric text, dropping leading zeros."]], "question": "Parse one to three ASCII digits. Return None for anything else.", "code": "def parse_code(text):\n    if not 1 <= len(text) <= 3:\n        return None\n    if not text.isascii() or not text.isdigit():\n        return None\n    return int(text)", "fn": "parse_code", "params": "text", "tests": [{"args": ["007"], "expected": 7}, {"args": ["2.4"], "expected": null}, {"args": ["１２"], "expected": null}, {"args": [""], "expected": null}], "trace": {"columns": ["Check", "Result"], "rows": [["Length", "3"], ["ASCII digits", "True"], ["int(\"007\")", "7"]]}, "note": "Some non-ASCII characters pass isdigit(). Check the character set when the contract specifies ASCII.", "number": "7.1", "calls": [["parse_code('007')", "7"], ["parse_code('2.4')", "None"], ["parse_code('１２')", "None"], ["parse_code('')", "None"]], "inputs": [["text", "'007'"]]},
+  {"id": "parse-date", "title": "Valid Calendar Dates", "chapterId": "parsing", "summary": "Catch impossible dates and reject unexpected formatting.", "track": "knowledge", "learn": ["lc-clock-format"], "tools": [["date.fromisoformat(s)", "Parse an ISO date or raise ValueError."], ["except ValueError", "Handle invalid values at the point of conversion."], ["day.isoformat() == s", "Require the canonical dashed spelling."]], "question": "Does the string represent a real date written exactly as YYYY-MM-DD?", "code": "from datetime import date\n\ndef valid_day(text):\n    try:\n        day = date.fromisoformat(text)\n    except ValueError:\n        return False\n    return day.isoformat() == text", "fn": "valid_day", "params": "text", "tests": [{"args": ["20240229"], "expected": false}, {"args": ["2024-02-29"], "expected": true}, {"args": ["2023-02-29"], "expected": false}, {"args": ["2025-13-01"], "expected": false}], "trace": {"columns": ["Step", "Value"], "rows": [["Parse compact date", "2024-02-29"], ["Canonical text", "2024-02-29"], ["Same as 20240229?", "False"]]}, "note": "A successful parse does not guarantee the exact requested format.", "number": "7.2", "calls": [["valid_day('20240229')", "False"], ["valid_day('2024-02-29')", "True"], ["valid_day('2023-02-29')", "False"], ["valid_day('2025-13-01')", "False"]], "inputs": [["text", "'20240229'"]]},
+  {"id": "stack", "title": "Matching Brackets", "chapterId": "parsing", "summary": "Use a stack to check that the most recent opening bracket closes first.", "track": "patterns", "learn": ["lc-depth"], "tools": [["stack.append(ch)", "Push a pending opening bracket."], ["stack.pop()", "Remove and return the last item."], ["not stack", "Test for no unmatched openings."]], "question": "Validate a string containing only parentheses and square brackets.", "code": "def balanced(text):\n    match = {\")\": \"(\", \"]\": \"[\"}\n    stack = []\n    for ch in text:\n        if ch in \"([\":\n            stack.append(ch)\n        elif not stack or stack.pop() != match[ch]:\n            return False\n    return not stack", "fn": "balanced", "params": "text", "tests": [{"args": ["([])"], "expected": true}, {"args": ["([)]"], "expected": false}, {"args": ["("], "expected": false}, {"args": [""], "expected": true}], "trace": {"columns": ["Read", "Action", "Stack afterwards"], "rows": [["(", "Push (", "("], ["[", "Push [", "(["], ["]", "Pop [", "("], [")", "Pop (", "Empty"]]}, "note": "The counts can match even when the nesting order is wrong.", "guide": ["The last thing opened must be the first thing closed.", "Push each opener. On a closer, reject an empty stack or a mismatched top. At the end the stack must be empty.", "O(n) time and O(n) space in the worst case."], "number": "7.3", "calls": [["balanced('([])')", "True"], ["balanced('([)]')", "False"], ["balanced('(')", "False"], ["balanced('')", "True"]], "inputs": [["text", "'([])'"]]},
+  {"id": "encoding", "title": "Run-Length Encoding", "chapterId": "parsing", "summary": "Read counts and letters as separate parts of a compact string.", "track": "patterns", "learn": ["lc-encode"], "tools": [["ch.isdigit()", "Identify a digit in the input."], ["n * 10 + int(ch)", "Accumulate a multi-digit count."], ["letter * n", "Repeat a letter n times."]], "question": "Decode a sequence of decimal counts followed by lowercase letters. Input is always valid.", "code": "def expand(text):\n    parts = []\n    count = 0\n    for ch in text:\n        if ch.isdigit():\n            count = count * 10 + int(ch)\n        else:\n            parts.append(ch * count)\n            count = 0\n    return \"\".join(parts)", "fn": "expand", "params": "text", "tests": [{"args": ["2a3b"], "expected": "aabbb"}, {"args": ["10x"], "expected": "xxxxxxxxxx"}, {"args": ["0a2z"], "expected": "zz"}, {"args": [""], "expected": ""}], "trace": {"columns": ["Read", "Count after step", "Parts"], "rows": [["2", "2", "[]"], ["a", "0", "[\"aa\"]"], ["3", "3", "[\"aa\"]"], ["b", "0", "[\"aa\", \"bbb\"]"]]}, "note": "Reset the count after each letter. Otherwise the next count absorbs the preceding digits.", "guide": ["A count may occupy several digits and belongs to the next letter.", "Build a decimal number one digit at a time. When you reach a letter, append the repeated text and clear the count.", "O(n + m) time for n input characters and m output characters, with O(n + m) space including the pieces and result."], "number": "7.4", "calls": [["expand('2a3b')", "'aabbb'"], ["expand('10x')", "'xxxxxxxxxx'"], ["expand('0a2z')", "'zz'"], ["expand('')", "''"]], "inputs": [["text", "'2a3b'"]]},
+  {"id": "math", "title": "Integer Digits", "chapterId": "numeric", "summary": "Use quotient and remainder to peel digits off a number.", "track": "knowledge", "learn": ["lc-reverse-integer"], "tools": [["divmod(n, 10)", "Return the remaining prefix and last digit."], ["abs(n)", "Remove a negative sign before extracting digits."]], "question": "Return the sum of the decimal digits of a signed integer.", "code": "def digit_sum(n):\n    n = abs(n)\n    total = 0\n    while n:\n        n, digit = divmod(n, 10)\n        total += digit\n    return total", "fn": "digit_sum", "params": "n", "tests": [{"args": [-305], "expected": 8}, {"args": [0], "expected": 0}, {"args": [12], "expected": 3}], "trace": {"columns": ["Remaining", "Digit", "Total"], "rows": [["30", "5", "5"], ["3", "0", "5"], ["0", "3", "8"]]}, "note": "Work with the absolute value so negative floor division cannot get stuck at -1.", "number": "8.1", "calls": [["digit_sum(-305)", "8"], ["digit_sum(0)", "0"], ["digit_sum(12)", "3"]], "inputs": [["n", "-305"]]},
+  {"id": "business", "title": "NumPy Business Days", "chapterId": "numeric", "summary": "Count weekdays with an exclusive stop and optional holidays.", "track": "knowledge", "learn": ["lc-workdays"], "tools": [["np.busday_count(a, b)", "Count Monday through Friday in [a, b)."], ["holidays=dates", "Exclude listed ISO dates from business days."], ["int(result)", "Convert a NumPy integer to a Python int."]], "question": "Count business days from start up to but excluding end. Dates are valid ISO strings in ascending order. Skip holidays.", "code": "import numpy as np\n\ndef business_days(start, end, holidays):\n    count = np.busday_count(start, end, holidays=holidays)\n    return int(count)", "fn": "business_days", "params": "start, end, holidays", "tests": [{"args": ["2025-05-02", "2025-05-06", ["2025-05-05"]], "expected": 1}, {"args": ["2025-05-05", "2025-05-06", []], "expected": 1}, {"args": ["2025-05-05", "2025-05-05", []], "expected": 0}], "trace": {"columns": ["Day", "Reason", "Counted"], "rows": [["May 2", "Friday", "Yes"], ["May 3", "Saturday", "No"], ["May 4", "Sunday", "No"], ["May 5", "Holiday", "No"], ["May 6", "Excluded endpoint", "No"]]}, "note": "To include the last date, pass the day after it as the stop.", "number": "8.2", "calls": [["business_days('2025-05-02', '2025-05-06', ['2025-05-05'])", "1"], ["business_days('2025-05-05', '2025-05-06', [])", "1"], ["business_days('2025-05-05', '2025-05-05', [])", "0"]], "inputs": [["start", "'2025-05-02'"], ["end", "'2025-05-06'"], ["holidays", "['2025-05-05']"]]},
+  {"id": "masks", "title": "NumPy Array Positions", "chapterId": "numeric", "summary": "Turn a Boolean condition into a list of matching indices.", "track": "knowledge", "learn": ["lc-outside"], "tools": [["np.asarray(values)", "Convert a list into an array."], ["a > limit", "Compare every array element with the threshold."], ["np.flatnonzero(mask).tolist()", "Return positions of True entries as a Python list."]], "question": "Return the zero-based positions of values strictly above the limit.", "code": "import numpy as np\n\ndef above(values, limit):\n    arr = np.asarray(values)\n    mask = arr > limit\n    return np.flatnonzero(mask).tolist()", "fn": "above", "params": "values, limit", "tests": [{"args": [[5, 2, 7, 4], 4], "expected": [0, 2]}, {"args": [[], 1], "expected": []}, {"args": [[1, 1], 1], "expected": []}], "trace": {"columns": ["Index", "Value", "Above 4?"], "rows": [["0", "5", "True"], ["1", "2", "False"], ["2", "7", "True"], ["3", "4", "False"]]}, "note": "Indexing arr[mask] gives values. flatnonzero gives positions.", "number": "8.3", "calls": [["above([5, 2, 7, 4], 4)", "[0, 2]"], ["above([], 1)", "[]"], ["above([1, 1], 1)", "[]"]], "inputs": [["values", "[5, 2, 7, 4]"], ["limit", "4"]]},
+  {"id": "factors", "title": "Primality Test", "chapterId": "numeric", "summary": "Check for divisors up to and including the integer square root.", "track": "patterns", "learn": ["lc-divisors"], "tools": [["isqrt(n)", "Return the integer part of the square root for n ≥ 0."], ["n % d == 0", "Check whether d divides n exactly."]], "question": "Return True if n is a prime integer.", "code": "from math import isqrt\n\ndef is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, isqrt(n) + 1):\n        if n % d == 0:\n            return False\n    return True", "fn": "is_prime", "params": "n", "tests": [{"args": [25], "expected": false}, {"args": [2], "expected": true}, {"args": [17], "expected": true}, {"args": [-1], "expected": false}], "trace": {"columns": ["Candidate divisor", "Remainder", "Action"], "rows": [["2", "1", "Continue"], ["3", "1", "Continue"], ["4", "1", "Continue"], ["5", "0", "Return False"]]}, "note": "If a number factors into two integers, at least one is at most its square root. Include that boundary for perfect squares.", "guide": ["The task asks whether a number has any factor other than one and itself.", "Rule out integers below two. If n = a × b, at least one of a or b is at most √n. Test each divisor through that boundary and stop on the first match.", "O(√n) trial divisions and O(1) extra space."], "number": "8.4", "calls": [["is_prime(25)", "False"], ["is_prime(2)", "True"], ["is_prime(17)", "True"], ["is_prime(-1)", "False"]], "inputs": [["n", "25"]]}
+];
+
+export const practice = [
+  {"id": "lc-first-single", "tags": ["unique", "counts"], "important": true},
+  {"id": "lc-range-sundays", "tags": ["sundays", "weekday", "iso"], "important": true},
+  {"id": "lc-mirrored", "tags": ["strings", "slicing"], "important": true},
+  {"id": "lc-near-palindrome", "tags": ["palindrome", "pointers", "slicing"], "important": true},
+  {"id": "lc-word-length", "tags": ["strings", "early-stop"], "important": false},
+  {"id": "lc-rotation", "tags": ["search", "slicing"], "important": false},
+  {"id": "lc-repeated-pattern", "tags": ["search", "bounds"], "important": false},
+  {"id": "lc-longest-group", "tags": ["runs", "encoding"], "important": true},
+  {"id": "lc-prefix-choice", "tags": ["prefix", "early-stop"], "important": false},
+  {"id": "lc-anagram-groups", "tags": ["anagram", "sort"], "important": true},
+  {"id": "lc-isomorphic", "tags": ["alignment", "sets"], "important": false},
+  {"id": "lc-near-duplicate", "tags": ["sets", "alignment"], "important": true},
+  {"id": "lc-sum-indices", "tags": ["two-sum", "alignment"], "important": true},
+  {"id": "lc-consecutive", "tags": ["sets", "bounds"], "important": true},
+  {"id": "lc-nth-weekday", "tags": ["weekday", "months"], "important": true},
+  {"id": "lc-last-weekday", "tags": ["months", "weekday"], "important": false},
+  {"id": "lc-missing-days", "tags": ["iso", "sets", "bounds"], "important": true},
+  {"id": "lc-plus-business", "tags": ["business", "weekday", "sets"], "important": true},
+  {"id": "lc-count-weekdays", "tags": ["business", "sundays"], "important": false},
+  {"id": "lc-leap-birthday", "tags": ["months", "iso", "flow"], "important": false},
+  {"id": "lc-move-zero", "tags": ["pointers", "alignment"], "important": true},
+  {"id": "lc-rotate-right", "tags": ["slicing", "flow"], "important": false},
+  {"id": "lc-first-gap", "tags": ["bisect", "bounds"], "important": true},
+  {"id": "lc-search-bounds", "tags": ["bisect"], "important": false},
+  {"id": "lc-join-sorted", "tags": ["pointers", "sort"], "important": true},
+  {"id": "lc-best-window", "tags": ["window", "bounds"], "important": false},
+  {"id": "lc-min-window", "tags": ["variable"], "important": true},
+  {"id": "lc-one-trade", "tags": ["early-stop", "bounds"], "important": true},
+  {"id": "lc-clock-gap", "tags": ["clock", "sort"], "important": false},
+  {"id": "lc-can-attend", "tags": ["overlap", "sort"], "important": true},
+  {"id": "lc-covered-time", "tags": ["merge", "overlap"], "important": true},
+  {"id": "lc-meeting-plan", "tags": ["schedule", "sort"], "important": false},
+  {"id": "lc-bracket-text", "tags": ["stack"], "important": true},
+  {"id": "lc-ipv4", "tags": ["digits", "strings", "flow"], "important": true},
+  {"id": "lc-date-convert", "tags": ["parse-date", "digits"], "important": true},
+  {"id": "lc-erase", "tags": ["stack"], "important": false},
+  {"id": "lc-add-digits", "tags": ["math", "bounds"], "important": false},
+  {"id": "lc-reduced", "tags": ["factors", "math", "flow"], "important": false},
+  {"id": "lc-prime-range", "tags": ["factors", "bounds"], "important": false},
+  {"id": "lc-crossing", "tags": ["masks", "alignment"], "important": false}
+];
+for (const chapter of chapters) {
+  chapter.parts = topics.filter(t => t.chapterId === chapter.id);
 }
-
-function lesson(id, title, priority, summary, drills, review, intro, operations, question, code, trace, takeaway) {
-  const current = chapters.at(-1);
-  const learn = drills.split(' ');
-  const topic = {
-    id, title, priority, summary, learn, chapterId: current.id,
-    number: chapters.length + '.' + (current.parts.length + 1),
-    practice: [...learn, ...review.split(' ').filter(Boolean)],
-    concepts: [intro, { title: 'Python tools', columns: ['Expression', 'Meaning'], rows: operations }],
-    examples: [{ question, blocks: [
-      { code }, { title: 'Step by step', columns: trace[0], rows: trace.slice(1) }, takeaway
-    ] }]
-  };
-  current.parts.push(topic);
-  topics.push(topic);
-}
-
-chapter('basics', 'Values, Strings & Lists', 'Handle missing readings, clean raw text, split batches and validate incoming fields.');
-
-lesson('flow', 'Functions, Loops & None', 'Essential',
-  'Track a value across rows without losing zeros or empty strings.',
-  'forward-fill', 'max-jobs session-counts',
-  'A function receives arguments and returns a value. Indentation defines its body. In a scan, initialize the state once before the loop, then update it for each item.',
-  [
-    ['def f(values):', 'Define a function. Replace the starter’s pass placeholder with your code.'],
-    ['for x in values', 'Visit each element in order. A string yields one character at a time.'],
-    ['if x is None', 'Test for a missing value. Zero, False and an empty string also fail a simple truth test.'],
-    ['if / elif / else', 'Run the first matching branch. Use == for equal values and != for unequal values.'],
-    ['out = [] · out.append(x)', 'Make a list, then add one item in place. The call itself returns None.'],
-    ['total += x', 'Add x to the running value. Use = for assignment.'],
-    ['return out', 'End the function and send the result back. Printing only displays text.']
-  ],
-  'After each reading, how many missing values have appeared so far?',
-  'def missing_so_far(values):\n    count = 0\n    out = []\n    for x in values:\n        if x is None:\n            count += 1\n        out.append(count)\n    return out\n\nmissing_so_far([None, 0, 4, None])',
-  [['Reading', 'Count', 'Output so far'], ['None', '1', '[1]'], ['0', '1', '[1, 1]'], ['4', '1', '[1, 1, 1]'], ['None', '2', '[1, 1, 1, 2]']],
-  'The append runs on every iteration. Moving it inside the if block would drop both valid readings.');
-
-lesson('strings', 'String Methods & Formatting', 'Essential',
-  'Choose a delimiter, preserve empty fields and build a clean label.',
-  'normalize-whitespace partition-path', 'mean-word-length word-counts field-frequency sort-records top-tables',
-  'Strings are immutable. Each transformation returns a new value. Decide whether whitespace separates words or a literal delimiter separates fields.',
-  [
-    ['s.strip() · s.rstrip("/")', 'Remove whitespace at both ends, or remove trailing slashes only. strip("_") trims underscores at both ends.'],
-    ['s.lower() · s.upper()', 'Convert case. Keep the original when case carries meaning.'],
-    ['" a  b ".split()', 'Split on runs of whitespace, giving ["a", "b"].'],
-    ['"a,,b".split(",")', 'Split at every comma, giving ["a", "", "b"].'],
-    ['a, b = s.split("/")', 'Unpack exactly two fields. A different count raises ValueError.'],
-    ['"-".join(parts)', 'Place a dash between strings. The separator owns the method.'],
-    ['f"{name}/{key}"', 'Insert values into a formatted string where the braces appear.']
-  ],
-  'Convert a feed label into a lowercase storage key.',
-  'raw = "  EU / Daily Sales  "\nregion, label = raw.lower().split("/")\nslug = "-".join(label.split())\nkey = f"{region.strip()}/{slug}"',
-  [['Expression', 'Value'], ['region', '"  eu "'], ['label', '" daily sales  "'], ['slug', '"daily-sales"'], ['key', '"eu/daily-sales"']],
-  'The slash separates the two fields. Splitting the label on whitespace also removes its outer spaces.');
-
-lesson('slicing', 'Indexing, Slicing & range', 'Essential',
-  'Use exclusive stop positions to process consecutive chunks.',
-  'split-batches', 'missing-ids mean-word-length peak-window',
-  'Positions begin at zero. An index selects one item. A slice copies a span and excludes its stop position.',
-  [
-    ['len(xs) · sum(xs)', 'Count items, or add numeric items. For a mean, divide their sum by their count only when the count is positive.'],
-    ['xs[0] · xs[-1]', 'First and last items. Both require a nonempty sequence.'],
-    ['xs[i:j] · xs[:j] · xs[i:]', 'Take items from i up to j, omit the start for a prefix or omit the stop for a suffix.'],
-    ['range(1, 6, 2)', 'Visit 1, 3, 5. The step defaults to 1 and cannot be zero. A single argument sets the stop.'],
-    ['for i, x in enumerate(xs)', 'Read a zero-based position and its value together.'],
-    ['[len(s) for s in names]', 'A comprehension builds a list by evaluating one expression per item. An optional trailing if filters items.']
-  ],
-  'Starting at every other sample, collect up to three readings including the starting one.',
-  'xs = [4, 9, 3, 8, 1]\nchecks = []\nfor i in range(0, len(xs), 2):\n    checks.append([xs[i], xs[i:i + 3]])',
-  [['i', 'xs[i]', 'xs[i:i + 3]'], ['0', '4', '[4, 9, 3]'], ['2', '3', '[3, 8, 1]'], ['4', '1', '[1]']],
-  'A slice stops at the end of the list even when its requested stop is larger. A direct read at index 5 would fail.');
-
-lesson('validation', 'Boolean Guards & Integer Parsing', 'Essential',
-  'Separate valid numbers from missing or malformed input before conversion.',
-  'parse-optional-integer valid-ipv4', 'event-ids',
-  'Define the accepted characters first. Python accepts some numeric spellings, such as 1_000, that a strict feed may forbid.',
-  [
-    ['not s · a and b · a or b', 'An empty string is false. and skips b when a is false. or skips b when a is true.'],
-    ['s[0] in "+-"', 'Test membership. Check that s is nonempty before indexing.'],
-    ['s.isascii() · s.isdigit()', 'The first excludes non-ASCII characters. The second requires at least one digit and only digits.'],
-    ['int(s)', 'Convert decimal text to an integer. Invalid text can raise ValueError.'],
-    ['0 <= n <= 59', 'Both bounds must hold. Use < or > for strict limits.'],
-    ['try / except ValueError', 'Run a conversion and handle that specific failure. A bare except can hide unrelated errors.']
-  ],
-  'Validate a two-digit minute field. Keep 00 and reject an extra sign.',
-  'def minute(s):\n    if len(s) != 2 or not s.isascii() or not s.isdigit():\n        return None\n    n = int(s)\n    if n < 60:\n        return n\n    return None',
-  [['Field', 'Shape valid?', 'Return'], ['"00"', 'Yes', '0'], ['"+4"', 'No', 'None'], ['"60"', 'Yes', 'None'], ['"０３"', 'No', 'None']],
-  'Validate before converting when spelling matters. After int("00"), the original width is lost.');
-
-lesson('alignment', 'enumerate, zip & List Comprehensions', 'Essential',
-  'Keep positions attached to values and align columns without silently dropping rows.',
-  'bad-positions paired-deltas', 'aligned-row reject-counts',
-  'Use enumerate when a row number belongs to the original input. Use zip when the same position in two sequences refers to the same observation.',
-  [
-    ['enumerate(xs, start=1)', 'Yield pairs of position and value. The start changes the labels, leaving the sequence intact.'],
-    ['zip(left, right)', 'Pair corresponding items and stop at the shorter input. Check lengths first when truncation is unacceptable.'],
-    ['zip(left, right, strict=True)', 'Raise ValueError on unequal lengths when the mismatch is reached.'],
-    ['[expr for x in xs if test]', 'Keep only passing items, then compute one result for each.'],
-    ['[a if test else b for x in xs]', 'Choose between two values for every item. Output length stays unchanged.']
-  ],
-  'Which named sensors exceeded their own limit? Keep their original channel numbers.',
-  'names = ["cpu", "ram", "disk"]\nvalues = [3, 8, 6]\nlimits = [5, 7, 4]\nrows = zip(names, values, limits, strict=True)\nalerts = [[i, key] for i, (key, x, limit) in enumerate(rows, 1)\n          if x > limit]',
-  [['Channel', 'Comparison', 'Output so far'], ['1 · cpu', '3 > 5 is false', '[]'], ['2 · ram', '8 > 7 is true', '[[2, "ram"]]'], ['3 · disk', '6 > 4 is true', '[[2, "ram"], [3, "disk"]]']],
-  'Numbering after filtering would label ram as channel 1. Number the source rows first when the output must point back to the input.');
-
-chapter('collections', 'Sets, Dictionaries & Sorting', 'Compare schemas, merge counts, find unique values and rank records with ties.');
-
-lesson('sets', 'Set Membership & Differences', 'Essential',
-  'Use a set to answer membership questions and a list to preserve order.',
-  'stable-deduplication missing-ids', 'schema-drift missing-daily-partitions',
-  'A set keeps distinct hashable items such as strings and integers. Membership is constant time on average. Iterating over a set provides no input-order guarantee.',
-  [
-    ['set() · set(xs)', 'Build an empty set or collect distinct values. Empty braces create a dictionary.'],
-    ['seen.add(x)', 'Insert x in place. Adding it again has no effect.'],
-    ['x in seen · x not in seen', 'Check whether x is present or absent.'],
-    ['a - b · a & b', 'Keep only values unique to a, or only values common to both sets.'],
-    ['a | b · a ^ b', 'Union keeps any member. Symmetric difference keeps members of exactly one set.'],
-    ['sorted(values)', 'Return a new ascending list. Strings use lexicographic order.']
-  ],
-  'Which incoming tags have already appeared earlier in this batch? Keep every repeat.',
-  'seen = set()\nrepeats = []\nfor tag in ["b", "a", "b", "b"]:\n    if tag in seen:\n        repeats.append(tag)\n    seen.add(tag)',
-  [['Tag', 'Seen before?', 'Repeats'], ['b', 'No', '[]'], ['a', 'No', '[]'], ['b', 'Yes', '["b"]'], ['b', 'Yes', '["b", "b"]']],
-  'Checking before insertion distinguishes a new tag from a repeat. A single set of the final values cannot recover the repeated occurrences.');
-
-lesson('maps', 'Dictionary Lookups & Updates', 'Essential',
-  'Choose a rule for repeated keys and handle missing keys explicitly.',
-  'merge-counts parse-settings', 'latest-active session-counts aligned-row pivot-metrics',
-  'A dictionary maps one hashable key to one value. Writing again replaces the value at the same insertion position. Accumulation requires reading the old value first.',
-  [
-    ['d = {} · d[k] = v', 'Create a mapping, then insert or replace a value.'],
-    ['k in d · d[k]', 'Check keys or read a value. A missing key raises KeyError on a direct read.'],
-    ['d.get(k, 0)', 'Return the existing value, including None, or 0 when the key is absent. The default is None if omitted.'],
-    ['d.items() · d.values()', 'Iterate over key-value pairs or just values. Iteration over d alone gives keys.'],
-    ['d.copy()', 'Make a shallow copy. Nested mutable values are still shared.'],
-    ['s.partition("=")', 'Return the text before, the separator and the text after the first match. A missing separator leaves the last two fields empty.'],
-    ['continue', 'Skip the rest of the current iteration.']
-  ],
-  'How many bytes did each service send across several reports?',
-  'totals = {}\nfor name, size in [["api", 8], ["db", 0], ["api", 4]]:\n    totals[name] = totals.get(name, 0) + size',
-  [['Report', 'Previous', 'Totals'], ['api, 8', '0', '{"api": 8}'], ['db, 0', '0', '{"api": 8, "db": 0}'], ['api, 4', '8', '{"api": 12, "db": 0}']],
-  'Zero is a recorded total. Filtering out false values would silently remove db.');
-
-lesson('counts', 'Counter & Frequency Maps', 'Essential',
-  'Count once, then choose whether to scan the input or the distinct keys.',
-  'duplicate-characters first-non-repeating', 'word-counts top-tables stream-top',
-  'Import Counter from the standard library to count hashable items. A frequency map needs one entry per distinct item. Counting once avoids rescanning the full input for each candidate.',
-  [
-    ['from collections import Counter', 'Import the counting class into the current file.'],
-    ['c = Counter(xs)', 'Count occurrences in one pass. Keys follow first appearance.'],
-    ['c[x]', 'Return the frequency of x, or zero for an absent key.'],
-    ['c.items()', 'Visit each distinct item and its count once.'],
-    ['c.most_common(2)', 'Return up to two (item, count) pairs. Equal counts follow first appearance.']
-  ],
-  'Label every event by its frequency across the entire batch.',
-  'from collections import Counter\n\nevents = ["ok", "slow", "ok"]\ncounts = Counter(events)\nlabels = [[e, counts[e]] for e in events]',
-  [['Position', 'Event', 'Label'], ['0', 'ok', '["ok", 2]'], ['1', 'slow', '["slow", 1]'], ['2', 'ok', '["ok", 2]']],
-  'The second scan visits both ok events. Iterating through counts.items() would produce only two rows.');
-
-lesson('sorting', 'Sort Keys, Tuples & Stable Ordering', 'Essential',
-  'Rank by one field, break ties with another and distinguish rows from distinct values.',
-  'nth-volume', 'max-jobs top-tables session-counts latest-active sort-records nth-keys',
-  'A sort key describes what to compare. Equal keys preserve their original relative order. Sorting n items costs O(n log n) time in the worst case.',
-  [
-    ['sorted(xs, reverse=True)', 'Return the values in descending order. xs.sort() changes a list in place and returns None.'],
-    ['key=lambda row: row[1]', 'Give sorted a small function that extracts the comparison value from each row.'],
-    ['(a, b)', 'A tuple compares first by a, then by b if the first fields tie.'],
-    ['(-score, name)', 'Use a negative number for descending score while keeping names ascending.'],
-    ['xs[n - 1] · xs[:n]', 'Select the nth row after checking the rank, or take up to n rows for positive n.'],
-    ['break', 'Stop the loop immediately. Use it when no remaining candidate can qualify.']
-  ],
-  'Order feeds by delay, largest first. For equal delays, show the earlier name.',
-  'feeds = [["z", 5], ["m", 3], ["a", 5]]\nordered = sorted(feeds, key=lambda r: (-r[1], r[0]))',
-  [['Feed', 'Comparison key', 'Final position'], ['z', '(-5, "z")', '2'], ['m', '(-3, "m")', '3'], ['a', '(-5, "a")', '1']],
-  'The second row still has delay 5. The second distinct delay is 3. Decide which unit the rank refers to before sorting.');
-
-lesson('aggregate', 'Composite Keys & Grouped Aggregates', 'Essential',
-  'Choose one key per output group and keep only the state each metric needs.',
-  'group-stats daily-revenue', 'pivot-metrics csv-regions best-customers measure-deltas',
-  'The key defines which records can be combined. A store key gives one value per store. A (store, day) tuple keeps two days at the same store in separate groups.',
-  [
-    ['key = (site, day)', 'A tuple of hashable fields is a valid dictionary key. Lists cannot be dictionary keys.'],
-    ['totals[key] = totals.get(key, 0) + x', 'Accumulate a sum. A missing reading may need a separate rule from a zero reading.'],
-    ['min(a, b) · max(a, b)', 'Keep the smaller or larger value. Initialize each group from its first valid reading.'],
-    ['sum(xs) / len(xs)', 'Compute a mean for a nonempty list of numbers. A running sum and valid count avoid storing all readings.'],
-    ['{k: v for k, v in d.items() if v > 0}', 'Build a new dictionary using only groups whose final total is positive.']
-  ],
-  'What was the average latency for each service and region? Ignore missing observations.',
-  'rows = [["api", "CA", 8], ["db", "CA", None], ["api", "CA", 0], ["api", "US", 6]]\nstats = {}\nfor service, region, ms in rows:\n    if ms is None:\n        continue\n    key = (service, region)\n    total, n = stats.get(key, (0, 0))\n    stats[key] = (total + ms, n + 1)\nmeans = {key: total / n for key, (total, n) in stats.items()}',
-  [['Key', 'Updated (sum, count)', 'Mean so far'], ['api, CA', '(8, 1)', '8.0'], ['db, CA', 'Skipped', 'No group'], ['api, CA', '(8, 2)', '4.0'], ['api, US', '(6, 1)', '6.0']],
-  'Keep the count of recorded values. Using the number of rows as the denominator changes the result when a group contains missing readings.');
-
-lesson('top-k', 'Top K, Frequencies & Tie Rules', 'Essential',
-  'Distinguish exactly k rows, a cutoff with ties and k distinct score levels.',
-  'rank-feeds top-errors', 'nth-keys best-customers top-tables csv-regions stream-top',
-  'The same counts can produce different correct rankings. Decide which value determines a tie and whether the output may exceed k rows.',
-  [
-    ['sorted(d.items(), key=lambda p: p[1], reverse=True)', 'Order pairs by value. Equal values keep their input order.'],
-    ['sorted(d, key=lambda k: (-d[k], k))', 'Order keys by decreasing value, then by increasing key.'],
-    ['ranked[:k]', 'For positive k, take at most k rows. A tie can be split.'],
-    ['scores[k - 1]', 'For an in-range rank, this score is the boundary. Include all rows meeting it when ties must survive.'],
-    ['sorted(set(scores), reverse=True)', 'Collapse ties before looking up a distinct rank.'],
-    ['from heapq import nlargest', 'For a small k, nlargest(k, values) can keep a bounded selection instead of sorting every value. Counts still require space per key.']
-  ],
-  'Which endpoints qualify for the top two under three different rules?',
-  'hits = {"D": 2, "C": 5, "B": 5, "A": 5}\nranked = sorted(hits, key=lambda name: (-hits[name], name))\nexact = ranked[:2]\ncutoff = hits[ranked[1]]\nwith_ties = [name for name in ranked if hits[name] >= cutoff]\nlevels = sorted(set(hits.values()), reverse=True)[:2]\nby_level = [name for name in ranked if hits[name] in levels]',
-  [['Rule', 'Boundary', 'Included'], ['Two rows', 'Second position', 'A, B'], ['Two rows with ties', '5 hits', 'A, B, C'], ['Two distinct levels', '5 and 2 hits', 'A, B, C, D']],
-  'The sample has at least two rows. Before indexing a real result, handle an empty input, a nonpositive k and a request larger than the available rows.');
-
-chapter('records', 'Records, Lookups & Files', 'Group events, enrich records and read nested JSON or quoted CSV one row at a time.');
-
-lesson('grouping', 'Grouping with defaultdict', 'Essential',
-  'Choose a list, set or total for each key according to what one row means.',
-  'follower-counts', 'session-counts utc-totals inverted-index best-customers busy-minutes',
-  'Grouping changes the unit of the result. If each row is one request and the output needs distinct clients per service, collect client IDs separately inside each service.',
-  [
-    ['from collections import defaultdict', 'Import a dictionary that can create a value when a missing key is indexed.'],
-    ['defaultdict(list)', 'Start an independent empty list per new key. Append to retain every observation.'],
-    ['defaultdict(set)', 'Start an empty set per new key. Use add to keep distinct items only.'],
-    ['defaultdict(int)', 'Start each key at zero. Use += to accumulate a count or amount.'],
-    ['{k: len(v) for k, v in groups.items()}', 'A dictionary comprehension creates one key-value pair per group.'],
-    ['groups.get(k)', 'Unlike groups[k], get does not create a missing group.']
-  ],
-  'Which regions sent traffic to each service? Return a sorted list for each observed service.',
-  'from collections import defaultdict\n\nregions = defaultdict(set)\nfor service, region in [["api", "US"], ["api", "US"], ["api", "CA"], ["db", "US"]]:\n    regions[service].add(region)\nresult = {k: sorted(v) for k, v in regions.items()}',
-  [['Request', 'Service', 'Regions so far'], ['1', 'api', '["US"]'], ['2', 'api', '["US"]'], ['3', 'api', '["CA", "US"]'], ['4', 'db', '["US"]']],
-  'This output omits services with no traffic. To include them, build the final output from the complete service list.');
-
-lesson('lookup', 'Dictionary Joins & Record Selection', 'Essential',
-  'Index one stream, preserve the other and resolve repeated keys deterministically.',
-  'enrich-orders latest-active', 'session-counts',
-  'A lookup can replace a nested scan. Index m reference rows once, then probe for each of n incoming records. That takes O(m + n) time on average and space proportional to the number of indexed keys.',
-  [
-    ['index[key] = value', 'Last input wins. Use a membership check before assignment for first input wins.'],
-    ['if key not in index or version > index[key][0]', 'Keep the highest version. Use >= when the last tied record should win.'],
-    ['index.get(key)', 'Preserve each incoming row and supply None for an unmatched reference.'],
-    ['if key in index', 'Use this guard to emit only matched records.'],
-    ['groups[key].append(value)', 'Keep a list when several reference rows must survive for each key.']
-  ],
-  'Use the earliest quoted price for each item. Show a price for every requested code.',
-  'quotes = [["a", 4, 12], ["a", 2, 9], ["b", 1, 7]]\nfirst = {}\nfor code, day, price in quotes:\n    if code not in first or day < first[code][0]:\n        first[code] = (day, price)\nprices = []\nfor code in ["b", "c", "a"]:\n    if code in first:\n        prices.append(first[code][1])\n    else:\n        prices.append(None)',
-  [['Code', 'Selected (day, price)', 'Prices so far'], ['b', '(1, 7)', '[7]'], ['c', 'Missing', '[7, None]'], ['a', '(2, 9)', '[7, None, 9]']],
-  'Quote order selects the first occurrence only when days tie. The request list determines output order.');
-
-lesson('json', 'JSON Decoding & Nested Fields', 'Essential',
-  'Distinguish malformed input from a valid record with the wrong shape.',
-  'event-ids', 'page-totals',
-  'JSON Lines stores one document per line. Decode each document separately so a single damaged event does not discard the rest of the batch.',
-  [
-    ['import json · json.loads(line)', 'Decode text. Objects become dictionaries, arrays become lists and null becomes None.'],
-    ['except json.JSONDecodeError', 'Handle invalid JSON syntax. A valid array or null still decodes successfully.'],
-    ['isinstance(x, dict)', 'Check for a dictionary before using get. Use str for text or list for arrays.'],
-    ['row.get("meta", {})', 'A default helps when the key is absent. An explicit null still yields None.']
-  ],
-  'Count string tags across valid records, skipping malformed lines and unexpected shapes.',
-  'import json\nfrom collections import Counter\n\nlines = [\'{"tags":["x",3,"y"]}\', \'bad\', \'{"tags":null}\', \'{"tags":["x"]}\']\ntotals = Counter()\nfor line in lines:\n    try:\n        row = json.loads(line)\n    except json.JSONDecodeError:\n        continue\n    if isinstance(row, dict) and isinstance(row.get("tags"), list):\n        for tag in row["tags"]:\n            if isinstance(tag, str):\n                totals[tag] += 1',
-  [['Line', 'Decision', 'Totals'], ['1', 'Keep x and y', 'x = 1, y = 1'], ['2', 'Invalid syntax', 'Unchanged'], ['3', 'tags is None', 'Unchanged'], ['4', 'Keep x', 'x = 2, y = 1']],
-  'Catching the decoder error covers syntax only. The shape checks protect the nested reads.');
-
-lesson('csv', 'CSV Readers, Iterators & Generators', 'Essential',
-  'Respect quoted delimiters and consume a file one record at a time.',
-  'csv-column', 'csv-regions',
-  'A CSV field can contain a comma inside quotes. A reader tracks quoting across fields. Feed it an iterable of lines, such as a file or the list supplied by a coding question.',
-  [
-    ['import csv · csv.reader(lines)', 'Yield rows of text fields. Empty fields stay empty strings.'],
-    ['iter(rows) · next(it, None)', 'Get an iterator and consume one item, using a default when it is exhausted. Skip a header only if one exists.'],
-    ['yield value', 'Produce one result and pause the generator. Resume on the next request.'],
-    ['list(it)', 'Collect the remaining results in memory. A consumed iterator stays exhausted.'],
-    ['with open(path, newline="", encoding="utf-8") as f', 'In a file-based task, read within the block. The file closes when the block ends.']
-  ],
-  'Stream the names of enabled feeds from a CSV export with a header.',
-  'import csv\n\ndef enabled(lines):\n    rows = csv.reader(lines)\n    next(rows, None)\n    for row in rows:\n        if len(row) == 2 and row[1] == "on":\n            yield row[0]\n\nlist(enabled(["name,state", \'"east, daily",on\', "west,off"]))',
-  [['Input', 'Parsed fields', 'Action'], ['name,state', '["name", "state"]', 'Skip header'], ['"east, daily",on', '["east, daily", "on"]', 'Yield east, daily'], ['west,off', '["west", "off"]', 'Skip row']],
-  'The generator processes one row at a time. Collecting all outputs at the end still needs space for those results.');
-
-lesson('nested', 'Nested Iteration & Row Expansion', 'Essential',
-  'Flatten one level or carry parent fields into each child row.',
-  'flatten-pages order-lines', 'page-totals inverted-index',
-  'A page can contain many records and a record can contain many items. Decide whether to output one row per parent or one per child before choosing where to append.',
-  [
-    ['out.append(batch)', 'Store the whole batch as one element.'],
-    ['out.extend(batch)', 'Append each element of the batch in sequence.'],
-    ['[x for batch in pages for x in batch]', 'Read loops from left to right. Flatten one level, preserving encounter order.'],
-    ['parent.get("tags") or []', 'Use an empty collection for missing, null or empty tags when the contract permits it.'],
-    ['for child in children', 'An empty collection produces no child rows. Emit a separate placeholder if the parent must survive.']
-  ],
-  'Give every alert its source job, keeping repeated alerts.',
-  'jobs = [{"job": "A", "alerts": ["late", "late"]}, {"job": "B"},\n        {"job": "C", "alerts": ["gap"]}]\nrows = []\nfor job in jobs:\n    for alert in job.get("alerts") or []:\n        rows.append([job["job"], alert])',
-  [['Job', 'Rows emitted', 'Total rows'], ['A', '["A", "late"] twice', '2'], ['B', 'None', '2'], ['C', '["C", "gap"]', '3']],
-  'A job-level amount would repeat on every alert. Aggregate parent amounts before expansion if each job should contribute only once.');
-
-lesson('paths', 'Recursive Traversal & Nested Paths', 'Standard',
-  'Visit objects of varying depth and keep fields with the same leaf name distinct.',
-  'flatten-object', 'page-totals',
-  'When the nesting depth varies, give a helper one current value and its path. A dictionary leads to another level. A leaf ends that branch. Decide how arrays and empty objects should behave.',
-  [
-    ['def visit(value, path)', 'A helper can call itself on smaller parts of the same structure. Each call has its own path.'],
-    ['isinstance(value, dict)', 'Descend into mappings only. Decide separately whether lists represent leaves or repeated records.'],
-    ['path + [key]', 'Create a new path for a child without changing its siblings’ paths.'],
-    ['".".join(path)', 'Join path components. A literal dot inside a key can make the output ambiguous.']
-  ],
-  'List the paths of missing fields in an event. Treat every list as a leaf.',
-  'def missing_paths(record):\n    found = []\n    def visit(value, path):\n        if isinstance(value, dict):\n            for key, child in value.items():\n                visit(child, path + [key])\n        elif value is None:\n            found.append(".".join(path))\n    visit(record, [])\n    return found\n\nmissing_paths({"src": {"id": None}, "dst": {"id": 0}, "tags": [None]})',
-  [['Path', 'Value', 'Action'], ['src.id', 'None', 'Record src.id'], ['dst.id', '0', 'Keep scanning'], ['tags', '[None]', 'List is a single leaf']],
-  'The helper stops at a leaf. Very deep structures can exceed the recursion limit. For a bounded interview example, the call depth follows the number of nested objects.');
-
-chapter('pipelines', 'Dates, Patterns & Windows', 'Check daily partitions, convert timestamps, parse logs and maintain a rolling metric.');
-
-lesson('calendar', 'Calendar Arithmetic & Date Ranges', 'Essential',
-  'Step through an inclusive interval and handle different month lengths.',
-  'last-day-of-month sundays-and-month-ends missing-daily-partitions', 'utc-totals',
-  'Parse dates once and compare date objects. A one-day step handles year boundaries and leap days. Format the result only when emitting an output value.',
-  [
-    ['from datetime import date, timedelta', 'Import a calendar date and a duration. date.fromisoformat("2024-02-28") parses an ISO date.'],
-    ['while day <= end', 'Repeat while the condition is true. Advance day on every iteration.'],
-    ['day + timedelta(days=1)', 'Move to the next calendar date. (end - day).days gives the distance in days.'],
-    ['day.weekday() · day.isoformat()', 'Monday is 0 and Sunday is 6. Format a date as YYYY-MM-DD.'],
-    ['day.year · day.month · day.day', 'Read the numeric parts. day.replace(day=1) returns the first date of the same month.'],
-    ['from calendar import monthrange', 'monthrange(year, month) returns the first weekday and number of days as a pair.']
-  ],
-  'For each date through March 1, how many days remain after that day in its month?',
-  'from datetime import date, timedelta\nfrom calendar import monthrange\n\nday = date.fromisoformat("2024-02-28")\nend = date.fromisoformat("2024-03-01")\nremaining = {}\nwhile day <= end:\n    length = monthrange(day.year, day.month)[1]\n    remaining[day.isoformat()] = length - day.day\n    day += timedelta(days=1)',
-  [['Date', 'Month length', 'Days left'], ['2024-02-28', '29', '1'], ['2024-02-29', '29', '0'], ['2024-03-01', '31', '30']],
-  'The loop includes March 1 because the comparison allows equality. If the start exceeds the end, the body never runs.');
-
-lesson('utc', 'Offset Timestamps & UTC', 'Standard',
-  'Convert an instant to the reporting time zone before extracting its date.',
-  'to-utc', 'utc-totals',
-  'An offset tells how far local time is ahead of or behind UTC. A timestamp with +02:00 is two hours ahead. Converting it to UTC subtracts those two hours, which may change the day.',
-  [
-    ['from datetime import datetime, timezone', 'Import a date with a time and a class for fixed offsets.'],
-    ['datetime.fromisoformat(s)', 'Parse an ISO timestamp. An explicit offset gives an aware datetime.'],
-    ['t.astimezone(timezone.utc)', 'Keep the same instant and express it in UTC. Replacing tzinfo alone would relabel the clock.'],
-    ['t.date().isoformat()', 'Extract the date in the current zone and format it as text.'],
-    ['t.strftime("%Y-%m-%dT%H:%M:%SZ")', 'Format through whole seconds. Z is a literal UTC marker, so convert to UTC first.']
-  ],
-  'Which daily partition receives each event when reporting in UTC?',
-  'from datetime import datetime, timezone\n\nstamps = ["2026-01-01T00:30:00+02:00", "2025-12-31T23:10:00-03:00"]\ndays = []\nfor stamp in stamps:\n    instant = datetime.fromisoformat(stamp)\n    days.append(instant.astimezone(timezone.utc).date().isoformat())',
-  [['Local time', 'UTC clock', 'Partition'], ['Jan 1, 00:30 +02:00', '22:30', '2025-12-31'], ['Dec 31, 23:10 −03:00', '02:10', '2026-01-01']],
-  'A timestamp without an offset needs a source-zone rule before conversion. These exercises always supply the offset.');
-
-lesson('regex', 'Regular Expressions & Capture Groups', 'Optional',
-  'Match a field at the start of a log line or replace runs of invalid characters.',
-  'normalize-column-name parse-log-level', '',
-  'Use literal splitting when a separator is enough. A regular expression is useful when the field has a shape, alternatives or repeated character classes.',
-  [
-    ['import re · r"\\[ok\\]"', 'A raw string preserves backslashes for the pattern. Escaped brackets match literal brackets.'],
-    ['[A-Za-z0-9] · [^A-Za-z0-9]+', 'Match one ASCII letter or digit, or a run of one or more characters outside that class.'],
-    ['re.match(pattern, s)', 'Match at the start or return None. re.fullmatch requires the entire string.'],
-    ['(ok|fail) · m.group(1)', 'Capture one alternative. Read the first group only after a successful match.'],
-    ['flags=re.I · s.lstrip()', 'Ignore case during matching. lstrip removes leading whitespace.'],
-    ['re.sub(pattern, replacement, s)', 'Replace all non-overlapping matches and return the new text.']
-  ],
-  'Extract a numeric run ID, allowing dashes or spaces between the prefix and number.',
-  'import re\n\ndef run_id(s):\n    clean = re.sub(r"[- ]+", "-", s.strip())\n    m = re.fullmatch(r"run-([0-9]+)", clean, flags=re.I)\n    if m:\n        return m.group(1)\n    return None',
-  [['Input', 'Clean', 'Return'], ['" RUN  07 "', '"RUN-07"', '"07"'], ['"run--12"', '"run-12"', '"12"'], ['"run-4x"', '"run-4x"', 'None']],
-  'Capture text when leading zeros are meaningful. Converting the group to an integer would lose them.');
-
-lesson('windows', 'Fixed-Size Sliding Windows', 'Standard',
-  'Update a rolling aggregate by adding the incoming value and removing the outgoing one.',
-  'peak-window', 'burst-size active-users',
-  'A width of three means three consecutive observations. A missing date can make that span longer than three calendar days. Decide what one input position represents before scanning.',
-  [
-    ['sum(xs[:w])', 'Initialize the first complete window after checking 1 <= w <= len(xs).'],
-    ['xs[i] · xs[i - w]', 'At position i, the first value enters and the second leaves.'],
-    ['total / w', 'Divide the current sum by a positive window width to obtain a mean.'],
-    ['max(a, b) · min(a, b)', 'Keep the larger or smaller value. Initialize from a real window when all totals may be negative.']
-  ],
-  'Compute a two-observation moving average from four samples.',
-  'xs = [6, 2, 8, 4]\nw = 2\ntotal = sum(xs[:w])\nmeans = [total / w]\nfor i in range(w, len(xs)):\n    total += xs[i] - xs[i - w]\n    means.append(total / w)',
-  [['Window', 'Change', 'Sum', 'Mean'], ['6, 2', 'Initial', '8', '4.0'], ['2, 8', '+8 − 6', '10', '5.0'], ['8, 4', '+4 − 2', '12', '6.0']],
-  'After initialization, each step takes constant time. The scan takes O(n) time and constant extra space beyond the returned list.');
-
-lesson('date-parsing', 'Date Parsing, Validation & Bucketing', 'Essential',
-  'Accept multiple formats explicitly and preserve the year when grouping months.',
-  'clean-dates', 'daily-streak dedup-sum utc-totals',
-  'A valid calendar date can still have the wrong shape for a feed. Parse against the expected format, then format the result back when exact padding matters.',
-  [
-    ['datetime.strptime(text, fmt)', 'Parse using a specified format. Catch ValueError for impossible dates and mismatched formats.'],
-    ['%Y · %m · %d', 'Four-digit year, two-digit month and two-digit day on output. Some directives accept unpadded input.'],
-    ['dt.strftime(fmt) == text', 'Check the original text against the canonical spelling.'],
-    ['dt.strftime("%Y-%m")', 'Return a year-month key. Grouping by month alone combines different years.']
-  ],
-  'Count valid shipments by month in a feed that promises DD-MM-YYYY.',
-  'from datetime import datetime\n\ncounts = {}\nfmt = "%d-%m-%Y"\nfor raw in ["29-02-2024", "29-02-2025", "1-02-2024", "01-02-2025"]:\n    try:\n        dt = datetime.strptime(raw, fmt)\n    except ValueError:\n        continue\n    if dt.strftime(fmt) == raw:\n        month = dt.strftime("%Y-%m")\n        counts[month] = counts.get(month, 0) + 1',
-  [['Raw date', 'Calendar check', 'Month key'], ['29-02-2024', 'Leap day', '2024-02'], ['29-02-2025', 'Invalid', 'Skipped'], ['1-02-2024', 'Valid but unpadded', 'Skipped'], ['01-02-2025', 'Valid', '2025-02']],
-  'An ambiguous value such as 03/04/2026 needs an agreed month/day order. A parser cannot infer that business rule from the digits.');
-
-lesson('sequences', 'Consecutive Runs & Session Boundaries', 'Essential',
-  'Compare adjacent observations within a key and separate duplicate events from genuine gaps.',
-  'longest-run', 'session-counts daily-streak',
-  'Order events within the correct entity. A streak continues at an exact step. A session continues while the elapsed time stays within a threshold. Those two tests differ when times repeat.',
-  [
-    ['sorted(set(ids))', 'Sort distinct observations when duplicated IDs should not break a streak.'],
-    ['current - previous', 'Subtract numeric positions, or use (day - previous_day).days for calendar dates.'],
-    ['previous is None', 'Start a new run on the first observation, even if its time is zero.'],
-    ['gap > limit · gap >= limit', 'Choose whether equality stays in the session. Compare with the previous event, not the start of the session.'],
-    ['x - 1 not in seen', 'For consecutive integers, a missing predecessor identifies a start. Walking from starts only can avoid sorting.']
-  ],
-  'Assign a group number to each sample. A gap of more than five minutes opens a new group.',
-  'previous = None\ngroup = 0\nlabels = []\nfor t in sorted([12, 0, 5, 5, 17]):\n    if previous is None or t - previous > 5:\n        group += 1\n    labels.append([t, group])\n    previous = t',
-  [['Minute', 'Gap', 'Group'], ['0', 'First', '1'], ['5', '5', '1'], ['5', '0', '1'], ['12', '7', '2'], ['17', '5', '2']],
-  'For interleaved users, one shared previous time mixes unrelated events. Keep a previous time per user or process each user separately.');
-
-chapter('quality', 'Data Quality & Reconciliation', 'Match records across feeds, detect differences and apply changes safely under retries.');
-
-lesson('cardinality', 'Join Cardinality & Missing Matches', 'Essential',
-  'Distinguish a lookup, an existence check and a join that emits every matching pair.',
-  'orphan-orders campaign-matches', 'unpaid-totals best-customers',
-  'If a key appears twice on the left and three times on the right, an inner join emits six matching pairs. When the question asks only whether a match exists, each left row should be considered once.',
-  [
-    ['set(keys)', 'A membership index answers whether a match exists. A missing key identifies an unmatched row.'],
-    ['{row["id"]: row for row in rows}', 'Use one value per ID only when keys are unique or the last row should win.'],
-    ['index[key].append(row)', 'With defaultdict(list), retain all matching records in input order.'],
-    ['index.get(key, [])', 'A missing match produces zero pairs. Use a single placeholder if a left join must retain that row.'],
-    ['key is not None', 'Python can match None to None as a dictionary key. Exclude missing keys for ordinary SQL equality semantics.']
-  ],
-  'How many alert deliveries would each team produce if every subscriber receives every alert?',
-  'from collections import Counter\n\nalerts = ["A", "A", "B", "C"]\nsubscriptions = ["A", "A", "A", "B"]\nleft = Counter(alerts)\nright = Counter(subscriptions)\ndeliveries = {team: n * right[team] for team, n in left.items()}',
-  [['Team', 'Alerts × subscribers', 'Deliveries'], ['A', '2 × 3', '6'], ['B', '1 × 1', '1'], ['C', '1 × 0', '0']],
-  'Counting pairs requires only frequencies. Listing the actual pairs requires retaining the matching records and paying for every emitted row.');
-
-lesson('reconcile', 'Set, Multiset & Value Comparisons', 'Essential',
-  'Choose whether a discrepancy means a missing key, a changed value or a different number of copies.',
-  'snapshot-diff batch-diff', 'measure-deltas schema-drift',
-  'Two loads can have equal row counts and still disagree. Decide whether the key should be unique before collapsing rows into a dictionary.',
-  [
-    ['set(a) ^ set(b)', 'Find keys present on exactly one side. This loses multiplicity.'],
-    ['set(a) & set(b)', 'Restrict value comparisons to keys present on both sides.'],
-    ['k in d', 'Distinguish an absent key from a key whose recorded value is None.'],
-    ['Counter(rows)', 'Count repeated hashable records. A tuple can represent a composite record.'],
-    ['actual[k] - expected[k]', 'Subtract individual counts for signed differences. Subtracting two Counter objects directly drops nonpositive results.']
-  ],
-  'Two loads both have three rows. How many individual copies disagree?',
-  'from collections import Counter\n\nleft = Counter(["a", "a", "b"])\nright = Counter(["a", "b", "b"])\ngaps = []\nfor key in sorted(set(left) | set(right)):\n    if left[key] != right[key]:\n        gaps.append([key, left[key], right[key]])',
-  [['ID', 'Left copies', 'Right copies'], ['a', '2', '1'], ['b', '1', '2']],
-  'The sets are identical. One copy of a disappeared and one extra copy of b appeared. Signed discrepancies sum to zero, so comparing only totals misses both.');
-
-lesson('validation-rules', 'Record Validation & Reject Reasons', 'Essential',
-  'Check presence, type and business rules in a predictable order.',
-  'validate-rows', 'reject-counts aligned-row page-totals',
-  'When a row has several defects, decide whether the output needs one reason or all reasons. For one reason, put the highest-priority rule first.',
-  [
-    ['"id" in row · row.get("id")', 'Membership tests presence. get returns a fallback for a missing field.'],
-    ['isinstance(value, str)', 'Validate the type before calling a string method such as strip.'],
-    ['type(x) is int', 'Check for a plain integer. isinstance(True, int) is true because bool is an int subclass.'],
-    ['all(checks) · any(checks)', 'Require every check or at least one. On empty input all is true and any is false.'],
-    ['return reason', 'A helper can stop at the first failed rule and give its caller a consistent label.']
-  ],
-  'Classify a partition count as missing, malformed, empty or ready.',
-  'def state(row):\n    if "count" not in row:\n        return "missing"\n    x = row["count"]\n    if type(x) is not int or x < 0:\n        return "malformed"\n    if x == 0:\n        return "empty"\n    return "ready"',
-  [['Row', 'Decisive check', 'Result'], ['{}', 'Key absent', 'missing'], ['{"count": False}', 'Boolean', 'malformed'], ['{"count": 0}', 'Valid zero', 'empty'], ['{"count": 7}', 'Positive', 'ready']],
-  'Checking if x is false would collapse malformed data and a valid empty partition into the same outcome.');
-
-lesson('changes', 'Change Events, Deletes & Idempotency', 'Essential',
-  'Keep updates correct when records are replayed, deleted or delivered out of order.',
-  'apply-changes', 'dedup-sum versioned-state latest-active',
-  'An idempotent load produces the same final state when the same batch is replayed. A business key identifies a record. An event ID identifies one change to that record.',
-  [
-    ['state = initial.copy()', 'Copy a flat snapshot before changing it. Nested objects remain shared.'],
-    ['state[key] = value', 'Insert or replace a value. Repeating the same assignment does not add to the balance.'],
-    ['state.pop(key, None)', 'Remove a key when present and tolerate a repeated deletion.'],
-    ['seen.add(event_id)', 'Record an event before adding its contribution again on a later retry.'],
-    ['latest[key] = (version, operation)', 'Keep the newest operation, including a deletion marker, until older events can no longer arrive.'],
-    ['_, action = pair', 'Unpack both fields. The name _ signals that the first value will be ignored.']
-  ],
-  'Why can a late shipment update bring back a canceled record?',
-  'events = [("a", 2, "open"), ("a", 5, "cancel"), ("a", 4, "ship")]\nlatest = {}\nfor key, version, action in events:\n    if key not in latest or version > latest[key][0]:\n        latest[key] = (version, action)\nactive = [key for key, (_, action) in latest.items() if action != "cancel"]',
-  [['Arrival', 'Retained version', 'Visible?'], ['2 · open', '2', 'Yes'], ['5 · cancel', '5', 'No'], ['4 · ship', '5', 'No']],
-  'Removing the version together with the canceled record would allow version 4 back in. Retain the deletion marker for comparison and filter it when producing the snapshot.');
-
-chapter('streams', 'Streams & Time Intervals', 'Read data once, merge sorted feeds and track activity across overlapping time windows.');
-
-lesson('streaming', 'One-Pass Iteration & Bounded State', 'Essential',
-  'Process a stream without indexing it or keeping all input records in memory.',
-  'first-failure stream-summary', 'stream-top csv-regions',
-  'A one-pass iterator can represent lines from a file or records from a cursor. Reading one item consumes it. A second loop starts where the first stopped.',
-  [
-    ['iter(xs) · next(it, default)', 'Read the next item or return a default after exhaustion. An iterator has no general length or indexing operation.'],
-    ['enumerate(it, 1)', 'Track positions while consuming the stream once.'],
-    ['return · break', 'Stop as soon as the outcome is known. Reading more records may be expensive.'],
-    ['i % 2', 'The remainder after division by two. With 1-based positions it is zero at the end of every pair.'],
-    ['yield total', 'Emit a completed result from a generator without building the entire output first.'],
-    ['for key, x in it', 'A change of key finishes a contiguous group. After exhaustion, emit the final pending group once.']
-  ],
-  'Emit the maximum seen in each consecutive block of two readings, including the short final block.',
-  'def block_peaks(values):\n    peak = None\n    for i, x in enumerate(values, 1):\n        if peak is None or x > peak:\n            peak = x\n        if i % 2 == 0:\n            yield peak\n            peak = None\n    if peak is not None:\n        yield peak\n\nlist(block_peaks(iter([5, 2, 0, 4, -2])))',
-  [['Position', 'Pending peak', 'Emitted'], ['1', '5', '—'], ['2', 'Cleared', '5'], ['3', '0', '—'], ['4', 'Cleared', '4'], ['End', '−2', '−2']],
-  'The remainder i % 2 is zero after each complete pair. Only the position and current peak are retained. The caller chooses whether to collect the emitted values.');
-
-lesson('two-pointers', 'Two Pointers & Ordered Lookups', 'Standard',
-  'Move forward through two sorted inputs and reuse the last eligible record.',
-  'merge-feeds', 'asof-prices',
-  'With sorted inputs, a row that is too early to match the current target cannot match any later target either. Each pointer moves forward at most the length of its input.',
-  [
-    ['i = 0 · j = 0', 'Track the next unused position on each side.'],
-    ['i < len(a) and j < len(b)', 'Check both bounds before comparing current elements.'],
-    ['a[i] <= b[j]', 'For a stable merge, take the left item on equality when the contract says left first.'],
-    ['out.extend(a[i:])', 'After a merge, append the unconsumed tail. For an intersection, discard it.'],
-    ['while t <= target', 'For an as-of lookup, consume all eligible updates and retain the last one, including ties if allowed.']
-  ],
-  'Which sorted batch IDs appear on both sides? Match each copy at most once.',
-  'a = [1, 3, 3, 7]\nb = [2, 3, 7]\ni = j = 0\nout = []\nwhile i < len(a) and j < len(b):\n    if a[i] < b[j]:\n        i += 1\n    elif a[i] > b[j]:\n        j += 1\n    else:\n        out.append(a[i])\n        i += 1\n        j += 1',
-  [['Compared', 'Advance', 'Output'], ['1, 2', 'Left', '[]'], ['3, 2', 'Right', '[]'], ['3, 3', 'Both', '[3]'], ['3, 7', 'Left', '[3]'], ['7, 7', 'Both', '[3, 7]']],
-  'The scan takes O(n + m) time. Sorting unsorted inputs first adds a separate cost.');
-
-lesson('intervals', 'Interval Overlap & Coverage', 'Standard',
-  'Merge overlapping ranges and measure elapsed time without double counting.',
-  'downtime', 'busy-minutes',
-  'A half-open interval [start, end) covers end minus start units. A job ending at 5 and another starting at 5 share no time, though a continuous-coverage report may combine them.',
-  [
-    ['max(a, c) · min(b, d)', 'For [a, b) and [c, d), the later start and earlier end bound the intersection.'],
-    ['max(0, end - start)', 'Clamp the intersection length at zero for disjoint ranges.'],
-    ['sorted(rows, key=lambda r: r[0])', 'Process intervals in start order so the next start cannot move backward.'],
-    ['start <= right', 'Merge touching intervals. Use strict inequality when touching must remain separate.'],
-    ['right = max(right, end)', 'Never shorten the active interval when the next one lies inside it.']
-  ],
-  'How many idle minutes lie between the first start and the last finish?',
-  'jobs = [[1, 8], [3, 4], [6, 9], [11, 14]]\nright = jobs[0][1]\nidle = 0\nfor start, end in jobs[1:]:\n    idle += max(0, start - right)\n    right = max(right, end)',
-  [['Interval', 'Furthest end', 'Idle minutes so far'], ['[1, 8)', '8', '0'], ['[3, 4)', '8', '0'], ['[6, 9)', '9', '0'], ['[11, 14)', '14', '2']],
-  'The example starts with a nonempty sorted list. Handle empty input before reading the first interval.');
-
-lesson('time-windows', 'Time-Based Windows & deque', 'Standard',
-  'Expire records by timestamp and keep a count for values that appear more than once.',
-  'burst-size', 'active-users',
-  'For an interval (t − width, t], the number of rows changes at each observation. Process records in time order and discard everything at or before the left boundary.',
-  [
-    ['from collections import deque', 'Import a double-ended queue. deque() creates an empty queue.'],
-    ['q.append(item) · q.popleft()', 'Insert at the right and remove the oldest item from the left in constant time.'],
-    ['while q and q[0][0] <= cutoff', 'Test the oldest timestamp. A long gap may expire many records at once.'],
-    ['counts[key] -= 1', 'Subtract one occurrence. Remove a key when its last live occurrence expires before counting distinct keys.']
-  ],
-  'How many bytes were received during the last three minutes after each arrival?',
-  'from collections import deque\n\nq = deque()\ntotal = 0\nout = []\nfor t, size in [(0, 4), (2, 5), (3, 1), (8, 7)]:\n    while q and q[0][0] <= t - 3:\n        _, old = q.popleft()\n        total -= old\n    q.append((t, size))\n    total += size\n    out.append(total)',
-  [['Minute', 'Expired sizes', 'Live total'], ['0', '—', '4'], ['2', '—', '9'], ['3', '4', '6'], ['8', '5 and 1', '7']],
-  'Every record enters and leaves at most once, so the full scan is linear. A queue holds only the live window, which can still be large during a burst.');

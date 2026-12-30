@@ -1,7 +1,8 @@
+import { runPython } from './runner.js?v=1';
 import { highlightPython } from './highlights.js?v=2';
-import { loadBank, loadMock, saveMock, selection, exerciseUrl } from './bank.js?v=3';
-import { topics } from './lessons.js?v=3';
-import { isSolved, rememberSolved } from './progress.js';
+import { loadBank, loadMock, saveMock, selection, exerciseUrl, matchesSearch } from './bank.js?v=4';
+import { topics } from './lessons.js?v=4';
+import { isSolved, rememberSolved } from './progress.js?v=2';
 
 const params = new URLSearchParams(location.search);
 const label = document.querySelector('#question-index');
@@ -18,8 +19,7 @@ const saveStatus = document.querySelector('#save-status');
 const runButton = document.querySelector('#run');
 const submitButton = document.querySelector('#submit');
 
-let worker;
-let workerReady = false;
+
 
 function progressKey(id) {
   return 'python-practice:exercise:' + id;
@@ -75,8 +75,7 @@ function pythonLiteral(value) {
 }
 
 function callText(exercise, test) {
-  const args = test.args.map((arg, i) => i === test.streamArg
-    ? 'iter(' + pythonLiteral(arg) + ')' : pythonLiteral(arg));
+  const args = test.args.map(pythonLiteral);
   return exercise.fn + '(' + args.join(', ') + ')';
 }
 
@@ -91,45 +90,6 @@ function showDetail(label, value) {
   detail.append(makeElement('p', label, 'result-label'), output);
 }
 
-function runPython(payload) {
-  return new Promise((resolve, reject) => {
-    let timeout;
-    function stop(message) {
-      clearTimeout(timeout);
-      worker?.terminate();
-      worker = undefined;
-      workerReady = false;
-      reject(new Error(message));
-    }
-
-    try {
-      worker ??= new Worker('./python-worker.js?v=3', { type: 'module' });
-    } catch {
-      stop('Your browser could not start Python.');
-      return;
-    }
-
-    const runTimeout = () => stop('Your code took too long. Check for a loop that never ends.');
-    timeout = workerReady
-      ? setTimeout(runTimeout, 5000)
-      : setTimeout(() => stop('Python took too long to load. Check your connection and try again.'), 45000);
-
-    worker.onerror = () => stop('Python could not start. Check your connection and try again.');
-    worker.onmessage = ({ data }) => {
-      clearTimeout(timeout);
-      if (data.ready) {
-        workerReady = true;
-        timeout = setTimeout(runTimeout, 5000);
-        return;
-      }
-
-      if (data.fatal) stop(data.fatal);
-      else resolve(data);
-    };
-    worker.postMessage(payload);
-  });
-}
-
 async function evaluateAnswer(exercise, checking) {
   const code = editor.value;
   detail.replaceChildren();
@@ -140,11 +100,10 @@ async function evaluateAnswer(exercise, checking) {
   }
 
   runButton.disabled = submitButton.disabled = true;
-  setStatus(workerReady ? 'Running Python…' : 'Starting Python…');
 
   try {
     const tests = checking ? exercise.tests : exercise.tests.slice(0, 1);
-    const response = await runPython({ fn: exercise.fn, code, tests });
+    const response = await runPython({ fn: exercise.fn, code, tests }, setStatus);
     if (response.error) {
       setStatus(response.error, 'error');
       return;
@@ -155,7 +114,7 @@ async function evaluateAnswer(exercise, checking) {
     const count = response.results.filter(result => result.passed).length;
     if (checking && count === tests.length && editor.value === code) {
       saveProgress(exercise.id, true);
-      setStatus('Passed all test cases.', 'passed');
+      setStatus('Passed all ' + tests.length + ' test cases.', 'passed');
     } else if (checking && count === tests.length) {
       setStatus('The submitted code passed. Submit your latest edits to check them.');
     } else if (checking) {
@@ -180,7 +139,7 @@ async function evaluateAnswer(exercise, checking) {
 }
 
 function showExercise(exercise, topic) {
-  document.title = exercise.title + ' | Python Practice';
+  document.title = exercise.title + ' | Python Live Coding';
   label.textContent = mock ? 'Mock Interview' : topic ? 'Learn · Exercise' : 'Practice';
   label.classList.toggle('completed', mock ? mock.passed.includes(exercise.id) : isSolved(exercise.id));
   document.querySelector('#question-title').textContent = exercise.title;
@@ -192,6 +151,23 @@ function showExercise(exercise, topic) {
   highlightPython(document.querySelector('#example'));
   highlightPython(document.querySelector('#expected'));
 
+  const prompt = document.querySelector('#more-examples');
+  for (const test of exercise.tests.slice(1, 3)) {
+    const example = makeElement('pre', callText(exercise, test) + '\n→ ' + pythonLiteral(test.expected));
+    highlightPython(example);
+    prompt.append(example);
+  }
+  if (!mock && exercise.related) {
+    const links = document.querySelector('#related');
+    links.hidden = false;
+    for (const t of exercise.related) {
+      const a = makeElement('a', t.number + ' ' + t.title, 'home-link');
+      a.href = './?topic=' + t.id;
+      links.append(a);
+    }
+    if (exercise.important) label.append(makeElement('span', 'Important', 'important-tag'));
+  }
+  if (exercise.prompt.includes('NumPy')) document.querySelector('.editor-tools .muted').textContent = 'Python 3 · NumPy';
   const progress = getProgress(exercise.id);
   editor.value = progress?.code ?? ('def ' + exercise.fn + '(' + exercise.params + '):\n    pass\n');
   if (progress) saveStatus.textContent = mock ? 'Saved in this round' : 'Saved in this browser';
@@ -260,12 +236,13 @@ function setupNavigation(exercise, bank, topic) {
   const practice = params.get('practice') || 'all';
   const format = params.get('format') || 'all';
   const extra = Object.fromEntries(['q','status'].filter(k => params.has(k)).map(k => [k,params.get(k)]));
-  const context = topic ? {from: topic.id} : {practice, format, ...extra};
-  back.href = topic ? './?topic=' + topic.id : './?' + new URLSearchParams({mode:'practice',topic:practice,format,...extra});
+  const track = params.get('track') === topic?.track ? { track: topic.track } : {};
+  const context = topic ? {from: topic.id, ...track} : {practice, format, ...extra};
+  back.href = topic ? './?' + new URLSearchParams({topic:topic.id, ...track}) : './?' + new URLSearchParams({mode:'practice',topic:practice,format,...extra});
   back.textContent = topic ? '← ' + topic.number + ' ' + topic.title : '← Practice';
   const ids = topic ? topic.learn : selection(bank, practice, format).filter(q => q.id === id ||
     ((!extra.status || isSolved(q.id) === (extra.status === 'done')) &&
-      (!extra.q || (q.title + ' ' + q.id).toLowerCase().includes(extra.q.trim().toLowerCase())))).map(q => q.id);
+      (!extra.q || matchesSearch(q, extra.q)))).map(q => q.id);
   const index = ids.indexOf(id);
   if (index >= 0 && index + 1 < ids.length) {
     next.href = exerciseUrl(ids[index + 1], context);

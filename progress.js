@@ -33,13 +33,5 @@ export function isSolved(id) {
 }
 
 export function lessonDone(topic) {
-  const choice = read('lesson:' + topic.id);
-  if (choice === '1' || choice === '0') return choice === '1';
   return topic.learn.length > 0 && topic.learn.every(isSolved);
-}
-
-export function setLessonDone(topic, done) {
-  // Undoing an early manual check should still allow the last drill to complete the lesson.
-  const allSolved = topic.learn.length > 0 && topic.learn.every(isSolved);
-  write('lesson:' + topic.id, done ? '1' : allSolved ? '0' : 'auto');
 }

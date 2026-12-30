@@ -1,6 +1,7 @@
 import { loadPyodide } from 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs';
 
 let python;
+let numpyReady = false;
 
 const judge = String.raw`
 import contextlib
@@ -28,12 +29,6 @@ def same_value(actual, expected):
             same_value(actual[key], value) for key, value in expected.items()
         )
     return actual == expected
-
-def stream_items(rows, limit):
-    for index, row in enumerate(rows):
-        if limit is not None and index >= limit:
-            raise ValueError("Stop reading immediately after the first failure.")
-        yield row
 
 def grade():
     request = json.loads(python_practice_payload)
@@ -63,9 +58,6 @@ def grade():
                 if not callable(function):
                     raise TypeError(f"Define a function named {function_name}.")
                 args = case["args"]
-                if "streamArg" in case:
-                    index = case["streamArg"]
-                    args[index] = stream_items(args[index], case.get("readLimit"))
                 actual = function(*args)
                 result["actual"] = repr_value.repr(actual)
                 result["passed"] = same_value(actual, case["expected"])
@@ -89,8 +81,18 @@ self.onmessage = async ({ data }) => {
       self.postMessage({ fatal: 'Python could not load. Check your connection and try again.' });
       return;
     }
-    self.postMessage({ ready: true });
   }
+  if (!numpyReady && /\bnumpy\b/.test(data.code)) {
+    self.postMessage({ loading: 'Loading NumPy…' });
+    try {
+      await python.loadPackage('numpy');
+      numpyReady = true;
+    } catch {
+      self.postMessage({ fatal: 'NumPy could not load. Check your connection or try the standard library.' });
+      return;
+    }
+  }
+  self.postMessage({ ready: true });
 
   try {
     python.globals.set('python_practice_payload', JSON.stringify(data));

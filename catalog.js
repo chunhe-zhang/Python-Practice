@@ -1,10 +1,10 @@
-import { highlightLesson, syntaxText } from './highlights.js?v=2';
-import { isSolved, lessonDone, setLessonDone } from './progress.js';
-import { chapters, topics } from './lessons.js?v=3';
-import { formatLabels, exerciseUrl, loadBank, selection, matches, sources, draw, loadMock, saveMock } from './bank.js?v=3';
+import { makeExamplesEditable } from './example-editor.js?v=1';
+import { highlightLesson } from './highlights.js?v=2';
+import { isSolved, lessonDone } from './progress.js?v=2';
+import { chapters, topics, practice as practiceItems } from './lessons.js?v=4';
+import { formatLabels, exerciseUrl, loadBank, selection, matchesSearch, draw, loadMock, saveMock } from './bank.js?v=4';
 
 const params = new URLSearchParams(location.search);
-if (params.has('id')) location.replace('./exercise.html' + location.search);
 const mode = params.get('mode') || 'learn';
 const page = document.querySelector('#page');
 
@@ -23,30 +23,80 @@ function link(href, value, className = '') {
 
 function heading(title, description = '') {
   const block = node('div', '', 'page-heading');
-  document.title = title + ' | Python Practice';
   block.append(node('h1', title));
   if (description) block.append(node('p', description, 'muted'));
   page.append(block);
 }
 
-function topicLabel(topic) {
-  return node('span', topic.priority, 'priority ' + topic.priority.toLowerCase());
+const symbols = [
+  'M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18',
+  'M3 8V5h18v3M12 5v14M8 19h8',
+  'M5 9h16M3 15h16M10 3 6 21M18 3l-4 18',
+  'M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M8 14h2m4 0h2m-8 3h2',
+  'M3 5h1m3 0h13M3 11h1m3 0h4M3 17h1m3 0h3m10-2a4 4 0 1 1-8 0 4 4 0 0 1 8 0m-1 3 3 3',
+  'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
+  'M8 4H4v16h4M16 4h4v16h-4M8 12l3 3 5-6',
+  'M4 7h6M7 4v6M14 7h6M5 15l4 4m0-4-4 4m9-4h6m-6 4h6'
+];
+
+const tracks = { knowledge: 'Knowledge', patterns: 'Patterns' };
+const track = Object.hasOwn(tracks, params.get('track')) ? params.get('track') : 'all';
+const visible = lessons => track === 'all' ? lessons : lessons.filter(t => t.track === track);
+const learnURL = (key, value, filter = track) => {
+  const query = new URLSearchParams();
+  if (key) query.set(key, value);
+  if (filter !== 'all') query.set('track', filter);
+  return query.size ? '?' + query : './';
+};
+
+function trackPicker(chapter) {
+  const bar = node('nav', '', 'track-picker');
+  bar.setAttribute('aria-label', 'Filter lessons');
+  const lessons = chapter?.parts || topics;
+  for (const [key, name] of Object.entries({ all: 'All', ...tracks })) {
+    const count = lessons.filter(t => key === 'all' || t.track === key).length;
+    if (!count) continue;
+    const option = link(learnURL(chapter && 'chapter', chapter?.id, key), name);
+    option.dataset.track = key;
+    option.append(node('span', String(count)));
+    if (track === key) option.setAttribute('aria-current', 'page');
+    bar.append(option);
+  }
+  return bar;
 }
 
+function renderMeters(container, lessons) {
+  const rows = [];
+  for (const [key, name] of Object.entries(tracks)) {
+    const group = lessons.filter(t => t.track === key);
+    if (!group.length) continue;
+    const done = group.filter(lessonDone).length;
+    const meter = node('div', '', 'track-meter');
+    const bar = node('progress');
+    bar.max = group.length;
+    bar.value = done;
+    bar.setAttribute('aria-label', name + ' lessons completed');
+    meter.dataset.track = key;
+    meter.classList.toggle('finished', done === group.length);
+    meter.append(node('span', name), bar, node('span', done + ' / ' + group.length));
+    rows.push(meter);
+  }
+  container.replaceChildren(...rows);
+}
 
-const symbols = ["M7 6l-5 6 5 6m10-12 5 6-5 6M14 3l-4 18","M8 4H5v6l-2 2 2 2v6h3 M16 4h3v6l2 2-2 2v6h-3 M10 10h.1 M14 14h.1","M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8m-8 4h5","M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M8 14h2m4 0h2m-8 3h2","M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 11l3 3 5-6","M2 7q5-4 10 0t10 0M2 12q5-4 10 0t10 0M2 17q5-4 10 0t10 0"];
-const resumeKey = 'python-practice:last-topic';
+const resumeKey = 'python-practice:live-topic';
 
 function overview() {
   page.classList.add('overview');
   const lead = page.querySelector('.page-heading');
-  const track = node('div', '', 'path-info');
+  const pathInfo = node('div', '', 'path-info');
   const resume = link('./', '', 'cta');
   resume.id = 'resume';
-  track.append(resume, node('span', '', 'path-status'));
-  lead.append(track);
+  pathInfo.append(resume, node('span', '', 'path-status'));
+  lead.append(pathInfo);
+  if (track === 'all') lead.append(node('div', '', 'path-meters'));
   const line = node('div', '', 'section-line');
-  line.append(node('h2', 'Chapters'), node('span', chapters.length + ' chapters  /  ' + topics.length + ' lessons'));
+  line.append(node('h2', 'Chapters'), trackPicker());
   page.append(line);
 }
 
@@ -67,50 +117,45 @@ function showQuestions(container, finished, total) {
 }
 
 function showLessons(container, lessons) {
-  container.replaceChildren();
-  const compact = container.classList.contains('chapter-progress');
-  for (const tier of ['Essential', 'Standard', 'Optional']) {
-    const group = lessons.filter(topic => topic.priority === tier);
-    if (!group.length) continue;
-    const done = group.filter(lessonDone).length;
-    const item = node('span', '', 'tier-meter');
-    item.dataset.tier = tier;
-    item.classList.toggle('finished', done === group.length);
-    const label = node('span', tier, 'tier-label');
-    const count = node('span', done + ' / ' + group.length, 'tier-count');
-    item.append(label, count);
-    if (!compact && tier === 'Essential') {
-      const percent = node('strong', Math.round(100 * done / group.length) + '%');
-      percent.setAttribute('aria-hidden', 'true');
-      item.append(percent);
-    }
-    const bar = node('progress');
-    bar.max = group.length;
-    bar.value = done;
-    bar.setAttribute('aria-label', tier + ' lessons completed');
-    item.append(bar);
-    container.append(item);
-  }
+  const done = lessons.filter(lessonDone).length;
+  const total = lessons.length;
+  container.classList.add('study-progress');
+  container.classList.toggle('finished', done === total);
+  const label = node('span', done + ' / ' + total + (track === 'all' ? ' lessons completed' : ' ' + tracks[track] + ' completed'));
+  const percent = node('strong', Math.round(100 * done / total) + '%');
+  percent.setAttribute('aria-hidden', 'true');
+  const bar = node('progress');
+  bar.max = total;
+  bar.value = done;
+  bar.setAttribute('aria-label', 'Lessons completed');
+  container.replaceChildren(label, percent, bar);
 }
 
 function refreshPath() {
   const meter = page.querySelector('.chapter-meter');
   if (meter) {
     const chapter = chapters.find(c => c.id === meter.dataset.section);
-    showLessons(meter, chapter.parts);
+    showLessons(meter, visible(chapter.parts));
+    for (const group of page.querySelectorAll('.group-meter')) {
+      renderMeters(group, chapter.parts.filter(t => t.track === group.dataset.track));
+    }
   }
   const resume = page.querySelector('#resume');
   if (!resume) return;
-  const essential = topics.filter(t => t.priority === 'Essential');
-  const pending = essential.filter(t => !lessonDone(t));
+  const scope = visible(topics);
+  const pending = scope.filter(t => !lessonDone(t));
   let recent;
-  try { recent = localStorage.getItem(resumeKey); } catch {}
-  const target = pending.find(t => t.id === recent) || pending[0] || essential[0];
-  resume.href = '?topic=' + target.id;
-  resume.textContent = !pending.length ? 'Review Essential →' : recent || pending.length < essential.length
+  try {
+    const last = localStorage.getItem(resumeKey);
+    recent = last;
+  } catch {}
+  const target = pending.find(t => t.id === recent) || pending[0] || scope[0];
+  resume.href = learnURL('topic', target.id);
+  resume.textContent = !pending.length ? 'Review lessons →' : recent || pending.length < scope.length
     ? 'Continue ' + target.number + ' →' : 'Start learning →';
   resume.title = target.title;
-  showLessons(page.querySelector('.path-status'), topics);
+  showLessons(page.querySelector('.path-status'), scope);
+  if (track === 'all') renderMeters(page.querySelector('.path-meters'), scope);
 }
 
 function chapterCard(card, section) {
@@ -142,10 +187,10 @@ function syncProgress() {
 
   for (const card of page.querySelectorAll('[data-chapter]')) {
     const chapter = chapters.find(c => c.id === card.dataset.chapter);
-    const required = chapter.parts.filter(t => t.priority === 'Essential');
+    const required = visible(chapter.parts);
     card.classList.toggle('completed', required.length > 0 && required.every(lessonDone));
     card.querySelector('.lesson-number').textContent = 'Chapter ' + String(chapters.indexOf(chapter) + 1).padStart(2, '0');
-    showLessons(card.querySelector('.chapter-progress'), chapter.parts);
+    renderMeters(card.querySelector('.chapter-progress'), required);
   }
   for (const block of page.querySelectorAll('[data-lesson]')) {
     const topic = topics.find(t => t.id === block.dataset.lesson);
@@ -158,12 +203,6 @@ function syncProgress() {
     if (complete) parts.push('Completed');
     if (topic.learn.length) parts.push(solvedCount + '/' + topic.learn.length + ' solved');
     info.textContent = parts.join(' · ') || 'Reading';
-    const toggle = page.querySelector('#mark-lesson');
-    if (toggle) {
-      toggle.textContent = complete ? '✓ Completed' : 'Mark as complete';
-      toggle.setAttribute('aria-pressed', String(complete));
-      toggle.title = complete ? 'Mark this lesson as incomplete' : 'Mark this lesson as complete';
-    }
   }
 }
 
@@ -175,50 +214,66 @@ window.addEventListener('storage', event => {
 function renderLearn(bank) {
   page.classList.add('learning');
   const topic = topics.find(item => item.id === params.get('topic'));
+  if (topic && track !== 'all' && track !== topic.track) {
+    location.replace(learnURL('topic', topic.id, 'all'));
+    return;
+  }
   const chapter = chapters.find(item => item.id === (topic?.chapterId || params.get('chapter')));
   if (!topic) {
-    const list = node('div', '', 'topic-list');
     if (!chapter) {
-      heading('Python for data interviews', 'Work through Python examples, then write and test your own functions.');
+      const list = node('div', '', 'topic-list');
+      heading('Python Live Coding', 'Short interview problems in Python. Learn the tools in Knowledge or jump straight to Patterns.');
       overview();
-      const legend = node('div', '', 'priority-guide');
-      for (const [priority, text] of [['Essential', 'Core interview skills'], ['Standard', 'Common extensions'], ['Optional', 'Specialized topics']]) {
-        const item = node('span', '', 'muted');
-        item.append(topicLabel({ priority }), ' ' + text);
-        legend.append(item);
-      }
-      page.append(legend);
       chapters.forEach(section => {
-        const card = link('?chapter=' + section.id, '', 'topic-card');
+        if (!visible(section.parts).length) return;
+        const card = link(learnURL('chapter', section.id), '', 'topic-card');
         card.dataset.chapter = section.id;
         card.append(node('span', '', 'lesson-number'));
         card.append(node('h2', section.title), node('p', section.summary, 'muted'));
-        syntaxText(card.querySelector('p'), /\b(?:missing readings|compare schemas|merge counts|rank records|JSON|CSV|daily partitions|timestamps|match records|detect differences|sorted feeds|time windows)\b/gi, () => 'term');
         chapterCard(card, section);
         list.append(card);
       });
-      page.append(list, legend);
+      page.append(list);
       return;
     }
-    page.append(link('./', '← All chapters', 'back-link'));
+
+    if (!visible(chapter.parts).length) {
+      location.replace(learnURL('chapter', chapter.id, 'all'));
+      return;
+    }
+    page.append(link(learnURL(), '← All chapters', 'back-link'));
     const chapterNumber = chapters.indexOf(chapter) + 1;
     heading('Chapter ' + chapterNumber + ' · ' + chapter.title, chapter.summary);
     const meter = node('div', '', 'chapter-meter');
     meter.dataset.section = chapter.id;
     page.querySelector('.page-heading').append(meter);
-    for (const section of topics.filter(item => item.chapterId === chapter.id)) {
-      const card = link('?topic=' + section.id, '', 'topic-card');
-      const label = node('div', '', 'topic-title');
-      label.append(node('h2', section.number + ' ' + section.title), topicLabel(section));
-      card.dataset.lesson = section.id;
-      card.append(label, node('p', section.summary, 'muted'), node('div', '', 'progress-info'));
-      list.append(card);
+    if (new Set(chapter.parts.map(t => t.track)).size > 1) page.append(trackPicker(chapter));
+    for (const key of Object.keys(tracks)) {
+      const sections = visible(topics).filter(t => t.chapterId === chapter.id && t.track === key);
+      if (!sections.length) continue;
+      const group = node('section', '', 'track-section');
+      group.dataset.track = key;
+      const head = node('div', '', 'group-meter');
+      head.dataset.track = key;
+      head.setAttribute('role', 'heading');
+      head.setAttribute('aria-level', '2');
+      const cards = node('div', '', 'topic-list');
+      for (const section of sections) {
+        const card = link(learnURL('topic', section.id), '', 'topic-card');
+        card.dataset.lesson = section.id;
+        const label = node('div', '', 'topic-title');
+        label.append(node('h2', section.number + ' ' + section.title));
+        card.append(label, node('p', section.summary, 'muted'), node('div', '', 'progress-info'));
+        cards.append(card);
+      }
+      group.append(head, cards);
+      page.append(group);
     }
-    page.append(list);
     return;
   }
 
-  page.append(link('?chapter=' + chapter.id, '← ' + chapter.title, 'back-link'));
+  page.dataset.track = topic.track;
+  page.append(link(learnURL('chapter', chapter.id), '← ' + chapter.title, 'back-link'));
   page.classList.add('reading');
   try { localStorage.setItem(resumeKey, topic.id); } catch {}
   heading(topic.title);
@@ -226,49 +281,63 @@ function renderLearn(bank) {
   title.prepend(node('span', topic.number + ' ', 'lesson-id'));
   const meta = node('div', '', 'lesson-progress');
   meta.dataset.lesson = topic.id;
-  meta.append(topicLabel(topic), node('span', '', 'progress-info'));
+  meta.append(node('span', tracks[topic.track], 'track-label'), node('span', '', 'progress-info'));
   meta.append(readingSize());
   page.lastElementChild.append(meta);
   const article = node('article', '', 'lesson');
   const concepts = node('section', '', 'lesson-concepts');
-  concepts.append(node('h2', 'Concepts'));
-  appendLessonBlocks(concepts, topic.concepts);
+
+  concepts.append(node('h2', topic.track === 'patterns' ? 'Pattern' : 'Concepts'));
+  appendLessonBlocks(concepts, [
+    topic.guide ? topic.guide[0] + ' ' + topic.summary : topic.summary,
+    { title: 'Quick reference', columns: ['Python', 'Meaning'], rows: topic.tools }
+  ]);
+  if (topic.guide) {
+    const method = node('p');
+    method.append(node('strong','Approach'), ' · ', topic.guide[1]);
+    concepts.append(method);
+  }
   article.append(concepts);
 
   const examples = node('section', '', 'lesson-examples');
   examples.append(node('h2', 'Worked example'));
-  for (const example of topic.examples) {
-    const section = node('section', '', 'worked-example');
-    const heading = node('div', '', 'example-heading');
-    heading.append(node('p', example.question, 'example-question'));
-    section.append(heading);
-    appendLessonBlocks(section, example.blocks);
-    examples.append(section);
-  }
+  const section = node('section', '', 'worked-example');
+  const head = node('div', '', 'example-heading');
+  head.append(node('h3', topic.fn + '(' + topic.params + ')'), node('p', topic.question, 'example-question'));
+  section.append(head);
+  appendLessonBlocks(section, [
+    { title: 'Input', columns: ['Parameter', 'Value'], rows: topic.inputs },
+    { code: topic.code },
+    { title: 'Step by step', ...topic.trace },
+    { title: 'Return value', columns: ['Expression', 'Result'], rows: [topic.calls[0]] },
+    { title: 'More cases', columns: ['Call', 'Returns'], rows: topic.calls.slice(1), result: true }
+  ]);
+  examples.append(section);
   article.append(examples);
+  const note = node('aside', '', 'pitfall');
+  note.append(node('strong', 'Watch for'), node('span', topic.note));
+  if (topic.guide) note.append(node('strong', 'Cost'), node('span', topic.guide[2]));
+  article.append(note);
+
   highlightLesson(article);
+  makeExamplesEditable(examples, topic);
   page.append(article);
   const practice = node('section', '', 'lesson practice-links');
   const actions = node('div', '', 'lesson-actions');
-  const toggle = node('button');
-  toggle.id = 'mark-lesson';
-  toggle.type = 'button';
-  toggle.addEventListener('click', () => {
-    setLessonDone(topic, !lessonDone(topic));
-    syncProgress();
-  });
-  actions.append(node('h2', 'Practice this topic'), toggle);
+  actions.append(node('h2', 'Lesson exercise'));
+  const related = practiceItems.filter(p => p.tags.includes(topic.id));
+  if (related.length) actions.append(link('?mode=practice&topic=' + topic.id, 'Related Practice (' + related.length + ') →', 'home-link'));
   practice.append(actions);
-
   if (topic.learn.length) {
-    practice.append(exerciseList(topic.learn.map(id => bank.get(id)), { from: topic.id }));
+    practice.append(exerciseList(topic.learn.map(id => bank.get(id)), { from: topic.id, ...(track === 'all' ? {} : { track }) }));
   }
   page.append(practice);
   const nav = node('nav', '', 'lesson-nav');
-  const next = topics[topics.indexOf(topic) + 1];
-  nav.append(link('?chapter=' + chapter.id, '← ' + chapter.title));
-  nav.append(next ? link('?topic=' + next.id, next.number + ' ' + next.title + ' →')
-    : link('?mode=practice&format=mixed', 'Mixed practice →'));
+  const path = visible(topics);
+  const next = path[path.indexOf(topic) + 1];
+  nav.append(link(learnURL('chapter', chapter.id), '← ' + chapter.title));
+  nav.append(next ? link(learnURL('topic', next.id), next.number + ' ' + next.title + ' →')
+    : link('?mode=practice', 'Practice →'));
   page.append(nav);
 }
 
@@ -307,9 +376,24 @@ function readingSize() {
 function appendLessonBlocks(section, blocks) {
   const concepts = !section.classList.contains('worked-example');
   const isTable = block => Array.isArray(block.columns);
-  const codeIndex = blocks.findIndex(block => block.sql || block.code);
-  const tables = blocks.filter(isTable);
-  const lastTable = tables[tables.length - 1];
+  const codeIndex = blocks.findIndex(block => block.code);
+  const tables = blocks.filter(block => isTable(block) && !block.source && !block.recap);
+  const lastTable = tables.at(-1);
+  const stage = (block, index) => {
+    if (!block?.columns) return null;
+    if (block.source) return 'source';
+    if (block.recap) return 'concept';
+    if (concepts) return block === tables[0] ? 'concept' : 'illustration';
+    if (index < codeIndex) return 'source';
+    return block.result || block === lastTable ? 'result' : 'step';
+  };
+  // Keep input tables together and give a comparison its own line.
+  const groupAt = index => {
+    const role = stage(blocks[index], index);
+    if (role === 'source') return 'source';
+    if (role === 'step' || role === 'result') return 'output';
+    return null;
+  };
   let group;
 
   for (const [index, block] of blocks.entries()) {
@@ -317,16 +401,10 @@ function appendLessonBlocks(section, blocks) {
       section.append(node('p', block));
     } else if (isTable(block)) {
       const figure = lessonTable(block);
-      if (concepts) {
-        figure.dataset.stage = block === tables[0] ? 'concept' : 'illustration';
-      } else if (index < codeIndex) {
-        figure.dataset.stage = 'source';
-      } else {
-        figure.dataset.stage = block === lastTable ? 'result' : 'step';
-      }
-      // Group adjacent example tables without crossing a paragraph or code block.
-      if (!concepts && (blocks[index - 1]?.columns || blocks[index + 1]?.columns)) {
-        if (!blocks[index - 1]?.columns) {
+      figure.dataset.stage = stage(block, index);
+      const key = groupAt(index);
+      if (key && (groupAt(index - 1) === key || groupAt(index + 1) === key)) {
+        if (groupAt(index - 1) !== key) {
           group = node('div', '', 'table-group');
           section.append(group);
         }
@@ -336,13 +414,13 @@ function appendLessonBlocks(section, blocks) {
       }
     } else {
       const pre = node('pre');
-      pre.append(node('code', block.sql || block.code));
+      pre.append(node('code', block.code));
       section.append(pre);
     }
   }
 }
 
-function lessonTable({ title, columns, rows }) {
+function lessonTable({ title, columns, rows, recap }) {
   const figure = node('figure', '', 'lesson-table');
   // Native captions do not contribute their full text width to table sizing.
   figure.style.setProperty('--caption-length', title.length);
@@ -351,8 +429,9 @@ function lessonTable({ title, columns, rows }) {
   wrapper.setAttribute('role', 'region');
   wrapper.setAttribute('aria-label', title);
   const table = node('table');
+  if (recap && columns.length >= 3) table.classList.add('comparison');
   // Explanations use proportional text. Keep data and code in the mono face.
-  if (columns.length === 2 && /^(Meaning|Use|How to read it|What .*|Outcome|Rule|Effect|Why it matters|Interpretation|Action|Evidence|Purpose|Question|Included rows|Qualifying offset in days)$/.test(columns[1])) {
+  if (columns.length === 2 && columns[1] === 'Meaning') {
     table.classList.add('reference');
   }
   table.append(node('caption', title));
@@ -365,7 +444,11 @@ function lessonTable({ title, columns, rows }) {
   const body = table.createTBody();
   for (const row of rows) {
     const tr = body.insertRow();
-    for (const value of row) tr.append(node('td', value ?? 'NULL'));
+    row.forEach((value, index) => {
+      const cell = node('td', value ?? 'None');
+      if (recap) cell.dataset.label = columns[index];
+      tr.append(cell);
+    });
   }
   wrapper.append(table);
   figure.append(wrapper);
@@ -380,10 +463,9 @@ function exerciseList(exercises, from = {}) {
     item.dataset.question = exercise.id;
     const title = node('span', exercise.title);
     if (!from.from) {
-      const labels = [];
-      if (matches(exercise, 'interview')) labels.push('Interview adaptation');
-      if (matches(exercise, 'mixed')) labels.push('Independent practice');
-      title.append(node('small', labels.join(' · ') || 'Lesson exercise', 'exercise-type'));
+      if (exercise.important) title.append(node('span', 'Important', 'important-tag'));
+      const tags = exercise.related.map(t => t.title).filter(name => name !== exercise.title);
+      if (tags.length) title.append(node('small', tags.join(' · '), 'exercise-type'));
     }
     item.append(node('span', String(list.childElementCount + 1).padStart(2, '0'), 'exercise-index'), title);
     row.append(item);
@@ -394,7 +476,7 @@ function exerciseList(exercises, from = {}) {
 
 function renderPractice(bank) {
   page.classList.add('practice-page');
-  heading('Practice', 'Find questions by topic or work through the full bank.');
+  heading('Practice', 'Independent interview problems. Important marks the patterns worth repeating.');
   const filters = node('div', '', 'filters');
   const fields = [
     { label: 'Topic', options: [['all', 'All topics'], ...topics.map(topic => [topic.id, topic.number + ' ' + topic.title])] },
@@ -417,7 +499,7 @@ function renderPractice(bank) {
   const searchLabel = node('label', 'Search');
   const search = node('input');
   search.type = 'search';
-  search.placeholder = 'Find a question…';
+  search.placeholder = 'Search titles or topics…';
   search.value = params.get('q') || '';
   searchLabel.append(search);
   const statusLabel = node('label', 'Progress');
@@ -443,7 +525,7 @@ function renderPractice(bank) {
     for (const [key, value] of Object.entries(extra)) state.set(key, value);
     const selected = candidates.filter(q =>
       (status.value === 'all' || (status.value === 'done') === isSolved(q.id)) &&
-      (!term || (q.title + ' ' + q.id).toLowerCase().includes(term)));
+      (!term || matchesSearch(q, term)));
     history.replaceState(null, '', '?' + state);
     grid.replaceChildren(selected.length ? exerciseList(selected, {
       practice: topicsFilter.value, format: formatFilter.value, ...extra
@@ -456,23 +538,11 @@ function renderPractice(bank) {
     if (event.target !== search) refresh();
   });
   refresh();
-  const credits = node('details', '', 'sources');
-  credits.append(node('summary', 'Interview sources'));
-  credits.append(node('p', 'Adapted from public candidate reports. Scenarios, rules and tests are original to this site. These are unofficial accounts and may include solutions.'));
-  for (const source of sources) {
-    const row = node('p');
-    const anchor = link(source.url, source.label);
-    anchor.target = '_blank';
-    anchor.rel = 'noopener noreferrer';
-    row.append(anchor, ' · ' + source.ids.map(id => bank.get(id).title).join(', '));
-    credits.append(row);
-  }
-  page.append(credits);
 }
 
 function renderMock(bank) {
   page.classList.add('mock-page');
-  heading('Mock Interview', 'Three random Python questions. Start with an interview adaptation, then transform data and solve a pipeline problem.');
+  heading('Mock Interview', 'Solve three short functions, one from each group. Each round starts with empty drafts.');
   const actions = node('div', '', 'actions');
   const start = node('button', 'Start round', 'primary');
   const message = node('p', '', 'muted');
@@ -508,12 +578,12 @@ function renderMock(bank) {
     }
   });
   const steps = node('ol', '', 'round-steps');
-  for (const label of ["Interview adaptation","Data transformation","Pipeline problem"]) {
+  for (const label of ["Strings or hash lookups","Dates or time intervals","List algorithms, parsing or numbers"]) {
     steps.append(node('li', label));
   }
   if (!round || !round.finished) page.append(steps);
   page.append(actions, message);
-  page.append(node('p', 'Each round starts with fresh code. You can skip questions and resume in this tab. Starting again replaces this round. Your practice drafts stay separate.', 'mock-note muted'));
+  page.append(node('p', 'You can skip questions and resume in this tab. Starting again replaces this round. Your practice drafts stay separate.', 'mock-note muted'));
 }
 
 async function initialize() {

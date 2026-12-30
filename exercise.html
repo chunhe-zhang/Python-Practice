@@ -6,19 +6,19 @@
   <meta name="theme-color" content="#080a0b">
   <link rel="icon" href="data:,">
   <link rel="preload" href="./fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <title>Python Practice</title>
+  <title>Python Live Coding</title>
   <link rel="stylesheet" href="./styles.css?v=2">
   <link rel="stylesheet" href="./editor/editor.css?v=2">
   <link rel="modulepreload" href="./editor/python-editor.js?v=2">
   <link rel="stylesheet" href="./progress.css?v=1">
-  <script type="module" src="./app.js?v=27"></script>
-  <link rel="stylesheet" href="./interface.css?v=11">
-  <script type="module" src="./splitter.js?v=1"></script>
+  <script type="module" src="./app.js?v=28"></script>
+  <link rel="stylesheet" href="./interface.css?v=13">
+  <script type="module" src="./splitter.js?v=2"></script>
 </head>
 <body>
   <header>
     <nav class="wrap top exercise-nav" aria-label="Exercise navigation">
-      <a class="brand" href="./" aria-label="Python Practice home"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9" aria-hidden="true"><path d="M9 6l-6 6 6 6m6-12 6 6-6 6M14 3l-4 18"/></svg></a>
+      <a class="brand" href="./" aria-label="Python Live Coding home"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9" aria-hidden="true"><path d="M9 6l-6 6 6 6m6-12 6 6-6 6M14 3l-4 18"/></svg></a>
       <a class="home-link" id="exercise-back" href="./?mode=practice">Practice</a>
       <div id="mock-navigation" class="actions" hidden></div>
     </nav>
@@ -34,8 +34,13 @@
         <pre id="example"></pre>
         <h2>Expected return value</h2>
         <pre id="expected"></pre>
+        <details id="more-examples"><summary>More examples</summary></details>
+        <details id="related" hidden><summary>Review related lessons</summary></details>
         <a class="home-link" id="next-exercise" hidden>Next exercise →</a>
       </section>
+      <div class="width-handle" role="separator" tabindex="0" aria-orientation="vertical"
+           aria-label="Question width" aria-controls="question query-form" aria-valuenow="47"
+           title="Drag or use ← / → to resize · Double-click or press Enter to reset"></div>
       <section class="panel split-panel" aria-labelledby="editor-title">
         <div class="editor" id="query-form">
           <div class="panel-head">
@@ -51,6 +56,7 @@
           </div>
           <div class="code-pane">
             <textarea aria-labelledby="editor-title" id="answer" placeholder="Write your function here" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea>
+            <div class="code-grip" aria-hidden="true" title="Drag to resize code · Double-click to reset"></div>
           </div>
           <div id="editor-meta" hidden>
             <span id="editor-keys">Tab to complete or indent · Ctrl+/ to comment</span>
@@ -65,11 +71,14 @@
         <div class="split-handle" role="separator" tabindex="0" aria-orientation="horizontal"
              aria-label="Editor height" aria-controls="query-form" aria-valuenow="65"
              title="Drag or use ↑ / ↓ to resize · Double-click or press Enter to reset"></div>
-        <div class="output" tabindex="0" role="region" aria-label="Results">
+        <div id="results-pane" class="output" tabindex="0" role="region" aria-label="Results">
           <h2>Results</h2>
           <p id="status" class="muted" role="status">Run checks the example. Submit checks all test cases.</p>
           <div id="result"></div>
         </div>
+        <div class="results-grip" role="separator" tabindex="0" aria-orientation="horizontal"
+             aria-label="Extra results height" aria-controls="results-pane" aria-valuenow="0"
+             title="Drag down to extend results · Use ↑ / ↓ to resize · Double-click or press Enter to reset"></div>
       </section>
     </div>
     <noscript>Enable JavaScript to load the exercise and run Python.</noscript>
