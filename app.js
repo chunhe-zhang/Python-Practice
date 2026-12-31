@@ -1,8 +1,9 @@
+import { records } from './records.js';
 import { runPython } from './runner.js?v=1';
 import { highlightPython } from './highlights.js?v=2';
 import { loadBank, loadMock, saveMock, selection, exerciseUrl, matchesSearch } from './bank.js?v=4';
 import { topics } from './lessons.js?v=4';
-import { isSolved, rememberSolved } from './progress.js?v=2';
+import { isSolved, rememberSolved } from './progress.js?v=3';
 
 const params = new URLSearchParams(location.search);
 const label = document.querySelector('#question-index');
@@ -27,7 +28,7 @@ function progressKey(id) {
 
 function getProgress(id) {
   try {
-    const progress = mock ? mock.drafts[id] : JSON.parse(localStorage.getItem(progressKey(id)));
+    const progress = mock ? mock.drafts[id] : JSON.parse(records.getItem(progressKey(id)));
     if (typeof progress?.code === 'string') return progress;
   } catch {
     // Practice still works without local browser storage.
@@ -49,7 +50,7 @@ function saveProgress(id, passed = false) {
       saveStatus.textContent = 'Saved in this round';
       return;
     }
-    localStorage.setItem(progressKey(id), JSON.stringify({ code: editor.value, passed }));
+    records.setItem(progressKey(id), JSON.stringify({ code: editor.value, passed }));
     saveStatus.textContent = 'Saved in this browser';
   } catch {
     saveStatus.textContent = 'Browser storage unavailable';

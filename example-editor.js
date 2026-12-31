@@ -1,3 +1,4 @@
+import { records } from './records.js';
 import { runPython } from './runner.js?v=1';
 
 // Edits belong to this browser. The teaching trace always describes the original.
@@ -31,7 +32,7 @@ export async function makeExamplesEditable(section, topic) {
   field.setAttribute('aria-label', 'Edit example Python');
   let saved = topic.code;
   try {
-    const record = JSON.parse(localStorage.getItem(key));
+    const record = JSON.parse(records.getItem(key));
     if (record?.original === topic.code && typeof record.code === 'string') saved = record.code;
   } catch {}
   field.value = saved;
@@ -63,7 +64,7 @@ export async function makeExamplesEditable(section, topic) {
     } catch { message('Select the code and copy it with Ctrl or ⌘ + C.', true); }
   };
   reset.onclick = () => {
-    try { localStorage.removeItem(key); } catch {}
+    try { records.removeItem(key); } catch {}
     saved = topic.code;
     if (view) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: saved } });
     else field.value = saved;
@@ -83,7 +84,7 @@ export async function makeExamplesEditable(section, topic) {
         return message(topic.calls[idx][0] + '\n' + (test.error || 'Expected ' + test.expected + ' · Got ' + test.actual), true);
       }
       if (persist) {
-        try { localStorage.setItem(key, JSON.stringify({original: topic.code, code})); }
+        try { records.setItem(key, JSON.stringify({original: topic.code, code})); }
         catch { return message('Checks passed. Browser storage is unavailable.', true); }
         saved = code;
         refresh();

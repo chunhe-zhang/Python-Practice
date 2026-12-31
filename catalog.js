@@ -1,6 +1,7 @@
-import { makeExamplesEditable } from './example-editor.js?v=1';
+import { records } from './records.js';
+import { makeExamplesEditable } from './example-editor.js?v=2';
 import { highlightLesson } from './highlights.js?v=2';
-import { isSolved, lessonDone } from './progress.js?v=2';
+import { isSolved, lessonDone } from './progress.js?v=3';
 import { chapters, topics, practice as practiceItems } from './lessons.js?v=4';
 import { formatLabels, exerciseUrl, loadBank, selection, matchesSearch, draw, loadMock, saveMock } from './bank.js?v=4';
 
@@ -148,7 +149,7 @@ function refreshPath() {
   const pending = scope.filter(t => !lessonDone(t));
   let recent;
   try {
-    const last = localStorage.getItem(resumeKey);
+    const last = records.getItem(resumeKey);
     recent = last;
   } catch {}
   const target = pending.find(t => t.id === recent) || pending[0] || scope[0];
@@ -276,7 +277,7 @@ function renderLearn(bank) {
   page.dataset.track = topic.track;
   page.append(link(learnURL('chapter', chapter.id), '← ' + chapter.title, 'back-link'));
   page.classList.add('reading');
-  try { localStorage.setItem(resumeKey, topic.id); } catch {}
+  try { records.setItem(resumeKey, topic.id); } catch {}
   heading(topic.title);
   const title = page.querySelector('h1');
   title.prepend(node('span', topic.number + ' ', 'lesson-id'));
