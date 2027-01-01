@@ -13,9 +13,10 @@
   <link rel="stylesheet" href="./progress.css?v=1">
   <script type="module" src="./app.js?v=31"></script>
   <link rel="stylesheet" href="./interface.css?v=13">
-  <script type="module" src="./splitter.js?v=2"></script>
+  <link rel="stylesheet" href="./workspace.css?v=1">
+  <script type="module" src="./splitter.js?v=3"></script>
 </head>
-<body>
+<body class="exercise-workspace">
   <header>
     <nav class="wrap top exercise-nav" aria-label="Exercise navigation">
       <a class="brand" href="./" aria-label="Python Live Coding home"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9" aria-hidden="true"><path d="M9 6l-6 6 6 6m6-12 6 6-6 6M14 3l-4 18"/></svg></a>
@@ -26,7 +27,7 @@
   <main class="wrap">
     <p id="loading" role="status">Loading exercise…</p>
     <div class="grid" id="exercise" hidden>
-      <section class="prompt" aria-labelledby="question-title">
+      <section class="prompt" tabindex="0" aria-labelledby="question-title">
         <div id="question-index" class="question-index"></div>
         <h1 id="question-title"></h1>
         <p id="question"></p>
