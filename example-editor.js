@@ -1,4 +1,4 @@
-import { records, readOnly, requestSave, keepDraft, publishable } from './records.js?v=3';
+import { records, readOnly, requestSave, keepDraft, publishable } from './records.js?v=4';
 import { runPython } from './runner.js?v=1';
 
 // The teaching trace always describes the original.

@@ -1,9 +1,9 @@
-import { records, readOnly, practiceDraft } from './records.js?v=3';
+import { records, readOnly, practiceDraft } from './records.js?v=4';
 import { runPython } from './runner.js?v=1';
 import { highlightPython } from './highlights.js?v=2';
 import { loadBank, loadMock, saveMock, selection, exerciseUrl, matchesSearch } from './bank.js?v=4';
 import { topics } from './lessons.js?v=4';
-import { isSolved, rememberSolved } from './progress.js?v=4';
+import { isSolved, rememberSolved } from './progress.js?v=5';
 
 const params = new URLSearchParams(location.search);
 const label = document.querySelector('#question-index');
