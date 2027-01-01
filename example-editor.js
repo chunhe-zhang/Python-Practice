@@ -77,6 +77,7 @@ export async function makeExamplesEditable(section, topic) {
     const index = result.results.findIndex(test => !test.passed);
     if (index !== -1) throw Error('Check the result for ' + topic.calls[index][0] + '.');
   }
+  wrap.append(tools, feedback, field);
   publishable(wrap, key, topic.code, field, validate, source => {
     const pristine = saved === published && field.value === saved;
     published = source;
@@ -121,7 +122,6 @@ export async function makeExamplesEditable(section, topic) {
   }
   run.onclick = () => check(false);
   save.onclick = () => check(true);
-  wrap.append(tools, feedback, field);
   pre.replaceWith(wrap);
   refresh();
   try {

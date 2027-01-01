@@ -1,5 +1,5 @@
 import { records } from './records.js?v=4';
-import { makeExamplesEditable } from './example-editor.js?v=4';
+import { makeExamplesEditable } from './example-editor.js?v=5';
 import { highlightLesson } from './highlights.js?v=2';
 import { isSolved, lessonDone } from './progress.js?v=5';
 import { chapters, topics, practice as practiceItems } from './lessons.js?v=4';
