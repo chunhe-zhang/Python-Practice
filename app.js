@@ -1,9 +1,9 @@
-import { records } from './records.js';
+import { records, readOnly, practiceDraft } from './records.js?v=3';
 import { runPython } from './runner.js?v=1';
 import { highlightPython } from './highlights.js?v=2';
 import { loadBank, loadMock, saveMock, selection, exerciseUrl, matchesSearch } from './bank.js?v=4';
 import { topics } from './lessons.js?v=4';
-import { isSolved, rememberSolved } from './progress.js?v=3';
+import { isSolved, rememberSolved } from './progress.js?v=4';
 
 const params = new URLSearchParams(location.search);
 const label = document.querySelector('#question-index');
@@ -37,7 +37,7 @@ function getProgress(id) {
 }
 
 function saveProgress(id, passed = false) {
-  if (passed) {
+  if (passed && (!readOnly || mock)) {
     rememberSolved(id);
     label.classList.add('completed');
   }
@@ -51,7 +51,7 @@ function saveProgress(id, passed = false) {
       return;
     }
     records.setItem(progressKey(id), JSON.stringify({ code: editor.value, passed }));
-    saveStatus.textContent = 'Saved in this browser';
+    saveStatus.textContent = readOnly ? 'Temporary draft' : 'Saved';
   } catch {
     saveStatus.textContent = 'Browser storage unavailable';
   }
@@ -171,8 +171,9 @@ function showExercise(exercise, topic) {
   if (exercise.prompt.includes('NumPy')) document.querySelector('.editor-tools .muted').textContent = 'Python 3 · NumPy';
   const progress = getProgress(exercise.id);
   editor.value = progress?.code ?? ('def ' + exercise.fn + '(' + exercise.params + '):\n    pass\n');
-  if (progress) saveStatus.textContent = mock ? 'Saved in this round' : 'Saved in this browser';
+  if (progress) saveStatus.textContent = mock ? 'Saved in this round' : readOnly ? '' : 'Saved';
   if (progress?.passed) setStatus('Passed all test cases.', 'passed');
+  if (!mock) practiceDraft(progressKey(exercise.id), editor);
 
   editor.addEventListener('input', () => {
     saveProgress(exercise.id);

@@ -1,7 +1,7 @@
-import { records } from './records.js';
+import { records, readOnly, requestSave, keepDraft, publishable } from './records.js?v=3';
 import { runPython } from './runner.js?v=1';
 
-// Edits belong to this browser. The teaching trace always describes the original.
+// The teaching trace always describes the original.
 export async function makeExamplesEditable(section, topic) {
   const pre = section.querySelector('pre');
   const key = 'python-practice:example:' + topic.id;
@@ -20,7 +20,7 @@ export async function makeExamplesEditable(section, topic) {
   const copy = create('button', '', 'Copy');
   const run = create('button', '', 'Run');
   const save = create('button', 'check-py', 'Save');
-  save.title = 'Check all examples and save on this device';
+  save.title = 'Check all examples and save to your account';
   reset.title = 'Restore the original example';
   run.title = 'Check all examples (Ctrl or ⌘ + Enter)';
   tools.append(label, reset, copy, run, save);
@@ -30,12 +30,13 @@ export async function makeExamplesEditable(section, topic) {
   field.spellcheck = false;
   field.wrap = 'off';
   field.setAttribute('aria-label', 'Edit example Python');
-  let saved = topic.code;
+  let published = topic.code, saved = topic.code;
   try {
     const record = JSON.parse(records.getItem(key));
     if (record?.original === topic.code && typeof record.code === 'string') saved = record.code;
   } catch {}
   field.value = saved;
+  keepDraft(key, field, topic.code);
   let view;
   function message(text, error = false) {
     feedback.textContent = text;
@@ -44,9 +45,9 @@ export async function makeExamplesEditable(section, topic) {
   function refresh() {
     if (!view) field.rows = field.value.split('\n').length + 1;
     const dirty = field.value !== saved;
-    status.textContent = dirty ? 'Edited' : saved !== topic.code ? 'Saved' : '';
+    status.textContent = dirty ? 'Edited' : saved !== published ? 'Saved' : '';
     status.classList.toggle('saved', !dirty);
-    reset.disabled = field.value === topic.code && saved === topic.code;
+    reset.disabled = field.value === published && saved === published;
     message('');
   }
   field.oninput = refresh;
@@ -63,14 +64,32 @@ export async function makeExamplesEditable(section, topic) {
       setTimeout(() => copy.textContent = 'Copy', 1400);
     } catch { message('Select the code and copy it with Ctrl or ⌘ + C.', true); }
   };
-  reset.onclick = () => {
-    try { records.removeItem(key); } catch {}
-    saved = topic.code;
+  function showPublished() {
+    saved = published;
     if (view) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: saved } });
     else field.value = saved;
-    refresh();
+    field.dispatchEvent(new Event('input'));
+  }
+  async function validate(code) {
+    if (run.disabled) throw Error('Wait for the current run to finish.');
+    const result = await runPython({fn:topic.fn, code, tests:topic.tests}, () => {});
+    if (result.error) throw Error(result.error);
+    const index = result.results.findIndex(test => !test.passed);
+    if (index !== -1) throw Error('Check the result for ' + topic.calls[index][0] + '.');
+  }
+  publishable(wrap, key, topic.code, field, validate, source => {
+    const pristine = saved === published && field.value === saved;
+    published = source;
+    if (pristine) showPublished();
+    else refresh();
+  });
+  reset.onclick = () => {
+    if (readOnly && saved !== published) return requestSave();
+    try { records.removeItem(key); } catch { return message('Cannot reset saved code.', true); }
+    showPublished();
   };
   async function check(persist) {
+    if (persist && readOnly) return requestSave();
     const code = field.value;
     if (!code.trim()) return message('Enter a function first.', true);
     run.disabled = save.disabled = true;
@@ -84,7 +103,10 @@ export async function makeExamplesEditable(section, topic) {
         return message(topic.calls[idx][0] + '\n' + (test.error || 'Expected ' + test.expected + ' · Got ' + test.actual), true);
       }
       if (persist) {
-        try { records.setItem(key, JSON.stringify({original: topic.code, code})); }
+        try {
+          if (code === published) records.removeItem(key);
+          else records.setItem(key, JSON.stringify({original: topic.code, code}));
+        }
         catch { return message('Checks passed. Browser storage is unavailable.', true); }
         saved = code;
         refresh();
