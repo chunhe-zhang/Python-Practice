@@ -1,0 +1,53 @@
+/* Keep each short example and its result with the syntax it demonstrates. */
+#page .lesson-concepts .lesson-table table.reference {
+  width:100%;
+  table-layout:fixed;
+}
+#page table.reference th:first-child {width:25%}
+#page table.reference th:nth-child(2) {width:32%}
+#page .lesson-table table.reference tbody tr td {
+  min-width:0;
+  width:auto;
+  overflow-wrap:anywhere;
+  white-space:normal;
+  vertical-align:middle;
+  padding:.8em .9em;
+}
+#page .lesson-table table.reference td:nth-child(2) {
+  font:420 1.02em/1.56 var(--sans);
+  color:#e4e9f5;
+}
+#page .lesson-table table.reference td:nth-child(3) {
+  background:#0c101c;
+  font:500 .95em/1.5 var(--mono);
+}
+#page table.reference :is(code,samp) {
+  display:block;
+  background:none;
+  border:none;
+  font:inherit;
+  padding:0;
+  color:#f7f9ff;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+#page table.reference samp {
+  margin-top:.3em;
+  color:#79e3b6;
+  padding-left:1.45em;
+  position:relative;
+}
+#page table.reference samp::before {
+  content:'→';
+  position:absolute;
+  left:0;
+}
+@media(max-width:52rem) {
+  #page .lesson-table table.reference,
+  #page table.reference :is(caption,tbody,tr,td) {display:block}
+  #page table.reference thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #page .lesson-table table.reference tbody tr td {border-left:0}
+  #page .lesson-table table.reference tbody tr td:first-child {padding-bottom:.18em;background:#111827}
+  #page .lesson-table table.reference tbody tr td:nth-child(2) {border-top:0;padding-top:.15em;background:#111827}
+  #page .lesson-table table.reference tbody tr td:nth-child(3) {border-top:1px solid #283247}
+}

@@ -1,6 +1,7 @@
 import { records } from './records.js?v=4';
 import { makeExamplesEditable } from './example-editor.js?v=5';
-import { highlightLesson } from './highlights.js?v=2';
+import { highlightLesson, highlightPython } from './highlights.js?v=2';
+import { referenceRows } from './quick-reference.js?v=1';
 import { isSolved, lessonDone } from './progress.js?v=5';
 import { chapters, topics, practice as practiceItems } from './lessons.js?v=4';
 import { formatLabels, exerciseUrl, loadBank, selection, matchesSearch, draw, loadMock, saveMock } from './bank.js?v=4';
@@ -290,9 +291,10 @@ function renderLearn(bank) {
   const concepts = node('section', '', 'lesson-concepts');
 
   concepts.append(node('h2', topic.track === 'patterns' ? 'Pattern' : 'Concepts'));
+  const reference = referenceRows(topic);
   appendLessonBlocks(concepts, [
     topic.guide ? topic.guide[0] + ' ' + topic.summary : topic.summary,
-    { title: 'Quick reference', columns: ['Python', 'Meaning'], rows: topic.tools }
+    { title: 'Quick reference', columns: ['Python', 'Meaning'], rows: reference.map(row => row.slice(0, 2)) }
   ]);
   if (topic.guide) {
     const method = node('p');
@@ -322,6 +324,20 @@ function renderLearn(bank) {
   article.append(note);
 
   highlightLesson(article);
+  // The standard highlighter expects the last column to contain prose.
+  const table = concepts.querySelector('table.reference');
+  const exampleHeader = node('th', 'Example → Result');
+  exampleHeader.scope = 'col';
+  table.tHead.rows[0].append(exampleHeader);
+  reference.forEach(([, , sample, result], index) => {
+    const cell = table.tBodies[0].rows[index].insertCell();
+    if (!sample) return;
+    const code = node('code', sample);
+    highlightPython(code);
+    const value = node('samp', result);
+    value.setAttribute('aria-label', 'Result ' + result);
+    cell.append(code, value);
+  });
   makeExamplesEditable(examples, topic);
   page.append(article);
   const practice = node('section', '', 'lesson practice-links');

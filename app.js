@@ -241,17 +241,13 @@ function setupNavigation(exercise, bank, topic) {
   const track = params.get('track') === topic?.track ? { track: topic.track } : {};
   const context = topic ? {from: topic.id, ...track} : {practice, format, ...extra};
   back.href = topic ? './?' + new URLSearchParams({topic:topic.id, ...track}) : './?' + new URLSearchParams({mode:'practice',topic:practice,format,...extra});
-  back.textContent = topic ? '← ' + topic.number + ' ' + topic.title : '← Practice';
+  back.textContent = topic ? '← Back to Lesson' : '← Practice';
   const ids = topic ? topic.learn : selection(bank, practice, format).filter(q => q.id === id ||
     ((!extra.status || isSolved(q.id) === (extra.status === 'done')) &&
       (!extra.q || matchesSearch(q, extra.q)))).map(q => q.id);
   const index = ids.indexOf(id);
   if (index >= 0 && index + 1 < ids.length) {
     next.href = exerciseUrl(ids[index + 1], context);
-    next.hidden = false;
-  } else if (topic) {
-    next.href = back.href;
-    next.textContent = 'Return to lesson →';
     next.hidden = false;
   }
 }
