@@ -42,6 +42,70 @@
   position:absolute;
   left:0;
 }
+/* Reserve room for the pencil only while editing. The whole cell is a target. */
+body:not(.cz-edit) td[data-meaning] > .cz-pen {display:none}
+.cz-edit #page table.reference td[data-meaning][data-adjust] {
+  cursor:pointer;
+  padding-inline-end:40px;
+  box-shadow:inset 0 0 0 1px #ffd27a42;
+}
+.cz-edit #page table.reference td[data-meaning]:is(:hover,:focus-within) {
+  box-shadow:inset 0 0 0 1px var(--cz-ink);
+  background:#24212a;
+}
+.cz-edit td[data-meaning] > button.cz-pen {
+  top:50%;
+  right:5px;
+  transform:translateY(-50%);
+  opacity:1;
+  pointer-events:auto;
+  background:transparent;
+  border-color:transparent;
+}
+.cz-meaning-dialog {
+  box-sizing:border-box;
+  width:min(560px,94vw);
+  max-height:90dvh;
+  margin:auto;
+  padding:0;
+  border:0;
+  border-radius:14px;
+  background:#0e1725;
+  color-scheme:dark;
+  box-shadow:0 22px 80px #000a;
+}
+.cz-meaning-dialog::backdrop {background:#030711b8}
+.cz-meaning-dialog .cz-wiki {margin:0}
+@media (max-width:480px) {
+  .cz-meaning-dialog .cz-wiki-actions {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    align-items:center;
+  }
+  .cz-meaning-dialog .cz-wiki-actions .cz-byline {grid-row:1;padding-bottom:0}
+  .cz-meaning-dialog .cz-revert {grid-area:1 / 2 / 2 / -1;justify-self:end}
+  .cz-meaning-dialog .cz-wiki-actions button:not(.cz-revert) {grid-row:2;min-height:40px}
+}
+.cz-meaning-dialog .cz-field-title {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:.25em .85em;
+  border-bottom:1px solid #27364b;
+}
+.cz-meaning-dialog .cz-field-title code {
+  color:var(--cz-ink);
+  font:500 .94em/1.45 var(--mono);
+  overflow-wrap:anywhere;
+}
+#page table.reference td[data-meaning] code,
+.cz-meaning-dialog .cz-rendered code {
+  display:inline;
+  font:500 .94em/1.45 var(--mono);
+  color:#ffd27a;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
 @media(max-width:52rem) {
   #page .lesson-table table.reference,
   #page table.reference :is(caption,tbody,tr,td) {display:block}

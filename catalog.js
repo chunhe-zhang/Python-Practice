@@ -329,8 +329,10 @@ function renderLearn(bank) {
   const exampleHeader = node('th', 'Example → Result');
   exampleHeader.scope = 'col';
   table.tHead.rows[0].append(exampleHeader);
-  reference.forEach(([, , sample, result], index) => {
-    const cell = table.tBodies[0].rows[index].insertCell();
+  reference.forEach(([syntax, , sample, result], index) => {
+    const row = table.tBodies[0].rows[index];
+    row.cells[1].dataset.meaning = syntax;
+    const cell = row.insertCell();
     if (!sample) return;
     const code = node('code', sample);
     highlightPython(code);
